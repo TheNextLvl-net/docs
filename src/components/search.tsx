@@ -1,5 +1,4 @@
 import { useTrack } from "@faststats/react";
-import { usePostHog } from "posthog-js/react";
 import { useFetchSearch } from "fumadocs-core/search/client";
 import {
 	SearchDialog,
@@ -13,6 +12,7 @@ import {
 	type SearchItemType,
 	type SharedProps,
 } from "fumadocs-ui/components/dialog/search";
+import { usePostHog } from "posthog-js/react";
 import { useEffect } from "react";
 
 // Wait until the user stops typing so partial queries aren't tracked.

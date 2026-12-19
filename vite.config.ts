@@ -8,7 +8,7 @@ import viteReact from "@vitejs/plugin-react";
 import mdx from "fumadocs-mdx/vite";
 import { nitro } from "nitro/vite";
 import { defineConfig, loadEnv } from "vite";
-import * as MdxConfig from "./source.config";
+import * as MdxConfig from "./source.config.ts";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 

@@ -1,10 +1,11 @@
 /// <reference types="vite/client" />
 
 import { Analytics } from "@faststats/react";
+import { clickSignals } from "@faststats/react/clicks";
+import { cspViolations } from "@faststats/react/csp";
 import { errorTracking } from "@faststats/react/error";
 import { sessionReplay } from "@faststats/react/replay";
 import { webVitals } from "@faststats/react/web-vitals";
-import { PostHogErrorBoundary, PostHogProvider } from "posthog-js/react";
 import {
 	createRootRoute,
 	HeadContent,
@@ -12,6 +13,7 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
+import { PostHogErrorBoundary, PostHogProvider } from "posthog-js/react";
 import type { ReactNode } from "react";
 import { NotFound } from "@/components/not-found";
 import SearchDialog from "@/components/search";
@@ -98,7 +100,13 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
 				{import.meta.env.VITE_FASTSTATS_SITEKEY && (
 					<Analytics
 						siteKey={import.meta.env.VITE_FASTSTATS_SITEKEY}
-						extensions={[errorTracking(), webVitals(), sessionReplay()]}
+						extensions={[
+							errorTracking(),
+							webVitals(),
+							sessionReplay(),
+							clickSignals(),
+							cspViolations(),
+						]}
 					/>
 				)}
 				<script

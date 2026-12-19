@@ -13,10 +13,10 @@
 		"allowJs": true,
 		"forceConsistentCasingInFileNames": true,
 		"paths": {
-			"@/*": ["./src/*"],
-			"fumadocs-mdx:collections/*": ["./.source/*"]
+			"@/*": ["./src/*"]
 		},
-		"noEmit": true
+		"noEmit": true,
+		"allowImportingTsExtensions": true
 	},
 	"include": ["**/*.ts", "**/*.tsx"],
 	"exclude": ["node_modules"]

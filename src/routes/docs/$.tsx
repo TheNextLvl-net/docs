@@ -1,4 +1,3 @@
-import browserCollections from "fumadocs-mdx:collections/browser";
 import { SiGithub } from "@icons-pack/react-simple-icons";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
@@ -14,7 +13,9 @@ import {
 import type { GetLayoutTabsOptions } from "fumadocs-ui/layouts/shared";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { usePostHog } from "posthog-js/react";
+import { use } from "react";
 import { Mermaid } from "@/components/mdx/mermaid";
+import { docsClient } from "@/lib/collections";
 import { baseOptions } from "@/lib/layout.shared";
 import { source } from "@/lib/source";
 
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/docs/$")({
 	loader: async ({ params }) => {
 		const slugs = params._splat?.split("/") ?? [];
 		const data = await serverLoader({ data: slugs });
-		await clientLoader.preload(data.path);
+		await docsClient.getPage(data.path)?.preload();
 		return data;
 	},
 	head: ({ loaderData }) => {
@@ -97,40 +98,40 @@ const serverLoader = createServerFn({
 		};
 	});
 
-const clientLoader = browserCollections.docs.createClientLoader({
-	component({ toc, frontmatter, default: MDX }) {
-		// biome-ignore lint/correctness/useHookAtTopLevel: <false positive>
-		const data = Route.useLoaderData();
-		// biome-ignore lint/correctness/useHookAtTopLevel: <false positive>
-		const posthog = usePostHog();
-		return (
-			<DocsPage toc={toc}>
-				<DocsTitle>{frontmatter.title}</DocsTitle>
-				<DocsDescription className="mb-0">
-					{frontmatter.description}
-				</DocsDescription>
+function DocsContent({ path }: { path: string }) {
+	const data = Route.useLoaderData();
+	const posthog = usePostHog();
+	const page = docsClient.getPage(path);
+	if (!page) throw notFound();
 
-				<a
-					href={`https://github.com/TheNextLvl-net/docs/blob/main/content/docs/${data.path}`}
-					rel="noreferrer noopener"
-					target="_blank"
-					className="mb-8 w-fit border flex items-center gap-2 rounded-md p-2 font-medium text-xs text-fd-secondary-foreground hover:text-fd-accent-foreground hover:bg-fd-accent"
-					onClick={() => posthog?.capture("documentation_edit_requested")}
-				>
-					<SiGithub className="size-4" /> Edit on GitHub
-				</a>
-				<DocsBody>
-					<MDX
-						components={{
-							...defaultMdxComponents,
-							Mermaid,
-						}}
-					/>
-				</DocsBody>
-			</DocsPage>
-		);
-	},
-});
+	const { toc } = use(page.load());
+	const MDX = page.body;
+
+	return (
+		<DocsPage toc={toc}>
+			<DocsTitle>{data.title}</DocsTitle>
+			<DocsDescription className="mb-0">{data.description}</DocsDescription>
+
+			<a
+				href={`https://github.com/TheNextLvl-net/docs/blob/main/content/docs/${data.path}`}
+				rel="noreferrer noopener"
+				target="_blank"
+				className="mb-8 w-fit border flex items-center gap-2 rounded-md p-2 font-medium text-xs text-fd-secondary-foreground hover:text-fd-accent-foreground hover:bg-fd-accent"
+				onClick={() => posthog?.capture("documentation_edit_requested")}
+			>
+				<SiGithub className="size-4" /> Edit on GitHub
+			</a>
+			<DocsBody>
+				<MDX
+					components={{
+						...defaultMdxComponents,
+						Mermaid,
+					}}
+				/>
+			</DocsBody>
+		</DocsPage>
+	);
+}
 
 function Page() {
 	const data = Route.useLoaderData();
@@ -138,7 +139,7 @@ function Page() {
 
 	return (
 		<DocsLayout {...baseOptions} tree={pageTree} tabs={tabOptions}>
-			{clientLoader.useContent(data.path)}
+			<DocsContent path={data.path} />
 		</DocsLayout>
 	);
 }

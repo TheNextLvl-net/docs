@@ -1,8 +1,7 @@
-import { blogPosts, docs } from "fumadocs-mdx:collections/server";
 import { loader } from "fumadocs-core/source";
-import { toFumadocsSource } from "fumadocs-mdx/runtime/server";
 import { icons } from "lucide-react";
 import { createElement } from "react";
+import { blogPosts, docs } from "@/lib/collections";
 
 function getIcon(icon: string | undefined) {
 	if (!icon) {
@@ -19,7 +18,7 @@ export const source = loader({
 	},
 });
 
-export const blog = loader(toFumadocsSource(blogPosts, []), {
+export const blog = loader(blogPosts.toFumadocsSource(), {
 	baseUrl: "/blog",
 	icon(icon) {
 		return getIcon(icon);

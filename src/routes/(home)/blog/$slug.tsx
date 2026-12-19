@@ -1,16 +1,17 @@
-import browserCollections from "fumadocs-mdx:collections/browser";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { PathUtils } from "fumadocs-core/source";
 import type { TOCItemType } from "fumadocs-core/toc";
 import defaultMdxComponents from "fumadocs-ui/mdx";
+import { use } from "react";
+import { blogClient } from "@/lib/collections";
 import { blog } from "@/lib/source";
 
 export const Route = createFileRoute("/(home)/blog/$slug")({
 	component: RouteComponent,
 	loader: async ({ params }) => {
 		const data = await serverLoader({ data: params.slug });
-		await clientLoader.preload(data.path);
+		await blogClient.get(data.path)?.preload();
 		return data;
 	},
 });
@@ -68,18 +69,22 @@ function TableOfContents({ toc }: { toc: TOCItemType[] }) {
 	);
 }
 
-const clientLoader = browserCollections.blogPosts.createClientLoader({
-	component({ toc, default: MDX }) {
-		return (
-			<div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
-				<article className="prose prose-invert max-w-3xl">
-					<MDX components={defaultMdxComponents} />
-				</article>
-				<TableOfContents toc={toc} />
-			</div>
-		);
-	},
-});
+function BlogContent({ path }: { path: string }) {
+	const page = blogClient.get(path);
+	if (!page) throw notFound();
+
+	const { toc } = use(page.load());
+	const MDX = page.body;
+
+	return (
+		<div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
+			<article className="prose prose-invert max-w-3xl">
+				<MDX components={defaultMdxComponents} />
+			</article>
+			<TableOfContents toc={toc} />
+		</div>
+	);
+}
 
 function RouteComponent() {
 	const data = Route.useLoaderData();
@@ -136,7 +141,7 @@ function RouteComponent() {
 
 			<main className="container mx-auto px-4 py-10">
 				<div className="mx-auto max-w-7xl">
-					{clientLoader.useContent(data.path)}
+					<BlogContent path={data.path} />
 				</div>
 			</main>
 		</>
