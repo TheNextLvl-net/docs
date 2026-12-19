@@ -1,5 +1,5 @@
 import type { ShikiTransformer, ThemedToken } from "@shikijs/types";
-import { getCommandColor } from "./command-colors";
+import { getCommandColor } from "./command-colors.ts";
 
 interface Range {
 	start: number;

@@ -83,6 +83,7 @@ const homeBlogSlugRoute = homeBlogSlugRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof homeIndexRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -91,7 +92,6 @@ export interface FileRoutesByFullPath {
   '/docs-og/$': typeof DocsOgSplatRoute
   '/docs/$': typeof DocsSplatRoute
   '/llms.mdx/$': typeof LlmsDotmdxSplatRoute
-  '/': typeof homeIndexRoute
   '/blog/$slug': typeof homeBlogSlugRoute
   '/blog/': typeof homeBlogIndexRoute
 }
@@ -126,6 +126,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/llms-full.txt'
     | '/rss.xml'
     | '/sitemap.xml'
@@ -134,7 +135,6 @@ export interface FileRouteTypes {
     | '/docs-og/$'
     | '/docs/$'
     | '/llms.mdx/$'
-    | '/'
     | '/blog/$slug'
     | '/blog/'
   fileRoutesByTo: FileRoutesByTo
@@ -182,7 +182,7 @@ declare module '@tanstack/react-router' {
     '/(home)': {
       id: '/(home)'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof homeRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
