@@ -35,7 +35,7 @@
 		"takumi-js": "2.23.2"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
+		"@biomejs/biome": "2.6.12",
 		"@faststats/sourcemap-uploader-plugin": "0.6.0-beta-20261218154539-f2425aa",
 		"@posthog/rollup-plugin": "^2.0.0",
 		"@tailwindcss/vite": "^4.3.5",
