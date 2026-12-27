@@ -25,6 +25,10 @@ This page provides an objective comparison between **ServiceIO**, **Vault**, and
 | **PlaceholderAPI**      | ✅                                                  | ✅                                                               | ❌                                          |
 | **MiniPlaceholders**    | ✅                                                  | ❌                                                               | ❌                                          |
 
+## Performance
+
+As long as the data is in memory, all three are equally fast. If it has to be loaded, ServiceIO does not freeze the server with plugins it supports natively, see the [measurements](/docs/serviceio/performance).
+
 ## Developer Experience
 
 | Feature                     | [ServiceIO](https://modrinth.com/project/MNPyHOe7) | [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked) | [Vault](https://github.com/MilkBowl/Vault) |
@@ -60,10 +64,6 @@ What types of services each plugin provides.
 | **Offline Player Support** | ✅                                                  | ✅                                                               | ✅                                          |
 | **BigDecimal Support**     | ✅                                                  | ✅                                                               | ❌                                          |
 | **Async Data Loading**     | ✅                                                  | ⚠️ Optional, only economies                                     | ❌                                          |
-
-## Performance
-
-As long as the data is in memory, all three are equally fast. If it has to be loaded, ServiceIO does not freeze the server, see the [measurements](/docs/serviceio/performance).
 
 <Callout type="info" title="Legend">
   ✅ Supported — ❌ Not supported — ⚠️ Partial or conditional support
