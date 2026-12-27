@@ -1,120 +1,7 @@
 import { Check, TriangleAlert, X } from "lucide-react";
-import type { ReactNode } from "react";
-
-const colors = [
-	"bg-[#257de0] dark:bg-[#338ced]",
-	"bg-[#f47230] dark:bg-[#e76624]",
-	"bg-[#00b894] dark:bg-[#00a888]",
-];
 
 const frozenColor = "bg-[#d03b3b]";
-const loadingColor = "bg-fd-muted-foreground/30";
-
-interface LegendEntry {
-	name: string;
-	color: string;
-}
-
-function toLegend(series: string[]): LegendEntry[] {
-	return series.map((name, index) => ({ name, color: colors[index] }));
-}
-
-function Figure({
-	title,
-	legend,
-	children,
-}: {
-	title: string;
-	legend: LegendEntry[];
-	children: ReactNode;
-}) {
-	return (
-		<figure className="not-prose my-6 border bg-fd-card p-4 text-fd-card-foreground">
-			<figcaption className="font-medium text-sm">{title}</figcaption>
-			{legend.length > 1 && (
-				<ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-fd-muted-foreground text-xs">
-					{legend.map((entry) => (
-						<li key={entry.name} className="flex items-center gap-2">
-							<span className={`size-2.5 ${entry.color}`} />
-							{entry.name}
-						</li>
-					))}
-				</ul>
-			)}
-			{children}
-		</figure>
-	);
-}
-
-interface BarChartProps {
-	title: string;
-	series: string[];
-	/** What is measured. Every column has its own scale, which starts at zero */
-	columns: { title: string; unit: string }[];
-	groups: {
-		title: string;
-		/** `series` is a position in the series, `values` has one value for each column */
-		bars: { label: string; series: number; values: number[] }[];
-	}[];
-}
-
-/** Horizontal bars, with one column for each thing that was measured. */
-export function BarChart({ title, series, columns, groups }: BarChartProps) {
-	const bars = groups.flatMap((group) => group.bars);
-	const max = columns.map((_, index) =>
-		Math.max(...bars.map((bar) => bar.values[index])),
-	);
-	const grid =
-		columns.length > 1
-			? "grid grid-cols-2 gap-x-4 sm:grid-cols-[9rem_1fr_1fr]"
-			: "grid grid-cols-1 gap-x-4 sm:grid-cols-[13rem_1fr]";
-	const wide = columns.length > 1 ? "col-span-2 sm:col-span-1" : "";
-	return (
-		<Figure title={title} legend={toLegend(series)}>
-			{columns.length > 1 && (
-				<div className={`${grid} mt-4 font-medium text-xs`}>
-					<span className={`${wide} hidden sm:block`} />
-					{columns.map((column) => (
-						<span key={column.title}>{column.title}</span>
-					))}
-				</div>
-			)}
-			{groups.map((group) => (
-				<div key={group.title} className="mt-3">
-					<div className="mb-1 text-sm">{group.title}</div>
-					<ul>
-						{group.bars.map((bar) => (
-							<li
-								key={bar.label}
-								className={`${grid} items-center py-1 text-xs`}
-							>
-								<span className={`${wide} text-fd-muted-foreground`}>
-									{bar.label}
-								</span>
-								{columns.map((column, index) => (
-									<span
-										key={column.title}
-										className="flex items-center gap-2 pr-16"
-									>
-										<span
-											className={`h-3.5 min-w-0.5 shrink-0 ${colors[bar.series]}`}
-											style={{
-												width: `${(bar.values[index] / max[index]) * 100}%`,
-											}}
-										/>
-										<span className="whitespace-nowrap tabular-nums">
-											{bar.values[index]} {column.unit}
-										</span>
-									</span>
-								))}
-							</li>
-						))}
-					</ul>
-				</div>
-			))}
-		</Figure>
-	);
-}
+const runningColor = "bg-[#0ca30c]/60";
 
 interface TimelineProps {
 	title: string;
@@ -132,13 +19,18 @@ export function FreezeTimeline({ title, end, rows }: TimelineProps) {
 	);
 	const grid = "grid gap-x-4 sm:grid-cols-[13rem_1fr]";
 	return (
-		<Figure
-			title={title}
-			legend={[
-				{ name: "Server is frozen", color: frozenColor },
-				{ name: "Loading, server keeps running", color: loadingColor },
-			]}
-		>
+		<figure className="not-prose my-6 border bg-fd-card p-4 text-fd-card-foreground">
+			<figcaption className="font-medium text-sm">{title}</figcaption>
+			<ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-fd-muted-foreground text-xs">
+				<li className="flex items-center gap-2">
+					<span className={`size-2.5 ${frozenColor}`} />
+					Server is frozen
+				</li>
+				<li className="flex items-center gap-2">
+					<span className={`size-2.5 ${runningColor}`} />
+					Loading, server keeps running
+				</li>
+			</ul>
 			<ul className="mt-4">
 				{rows.map((row) => (
 					<li key={row.label} className={`${grid} items-center text-xs`}>
@@ -161,7 +53,7 @@ export function FreezeTimeline({ title, end, rows }: TimelineProps) {
 								style={{ width: `${(row.frozen / end) * 100}%` }}
 							/>
 							<span
-								className={`relative h-4 ${loadingColor}`}
+								className={`relative h-4 ${runningColor}`}
 								style={{
 									width: `${(Math.max(0, row.done - row.frozen) / end) * 100}%`,
 								}}
@@ -188,57 +80,7 @@ export function FreezeTimeline({ title, end, rows }: TimelineProps) {
 					))}
 				</span>
 			</div>
-		</Figure>
-	);
-}
-
-interface UnitChartProps {
-	title: string;
-	series: string[];
-	/** Draws `count` filled squares, and empty ones up to `total` */
-	rows: {
-		label: string;
-		result: string;
-		series: number;
-		count: number;
-		total?: number;
-	}[];
-}
-
-/** Draws one square for each thing that was counted. */
-export function UnitChart({ title, series, rows }: UnitChartProps) {
-	return (
-		<Figure title={title} legend={toLegend(series)}>
-			<ul className="mt-3">
-				{rows.map((row) => (
-					<li
-						key={row.label}
-						className="grid items-center gap-x-4 gap-y-1 py-2 text-xs sm:grid-cols-[13rem_1fr]"
-					>
-						<span>
-							<span className="block">{row.label}</span>
-							<span className="block text-fd-muted-foreground">
-								{row.result}
-							</span>
-						</span>
-						<span
-							aria-hidden="true"
-							className="grid w-fit grid-cols-[repeat(25,auto)] gap-0.5"
-						>
-							{Array.from(
-								{ length: Math.max(row.count, row.total ?? 0) },
-								(_, index) => index,
-							).map((index) => (
-								<span
-									key={index}
-									className={`size-2 sm:size-2.5 ${index < row.count ? colors[row.series] : "border border-fd-muted-foreground/40"}`}
-								/>
-							))}
-						</span>
-					</li>
-				))}
-			</ul>
-		</Figure>
+		</figure>
 	);
 }
 
@@ -301,5 +143,49 @@ export function Scorecard({ names, rows }: ScorecardProps) {
 				</section>
 			))}
 		</div>
+	);
+}
+
+interface LossGridProps {
+	title: string;
+	/** How much was lost in each run */
+	rows: { label: string; lost: number[] }[];
+}
+
+/** Shows for every run whether something was lost, and how much. */
+export function LossGrid({ title, rows }: LossGridProps) {
+	return (
+		<figure className="not-prose my-6 border bg-fd-card p-4 text-fd-card-foreground">
+			<figcaption className="font-medium text-sm">{title}</figcaption>
+			<ul className="mt-3 flex flex-col gap-3 sm:gap-1">
+				{rows.map((row) => (
+					<li
+						key={row.label}
+						className="grid items-center gap-1 text-sm sm:grid-cols-[8rem_1fr]"
+					>
+						<span>{row.label}</span>
+						<ol className="grid grid-cols-5 gap-1">
+							{row.lost
+								.map((lost, index) => ({ lost, run: index + 1 }))
+								.map(({ lost, run }) => {
+									const verdict = lost > 0 ? verdicts.bad : verdicts.good;
+									return (
+										<li
+											key={run}
+											className={`flex items-center justify-center gap-1.5 py-2 text-xs tabular-nums sm:text-sm ${verdict.style}`}
+										>
+											<verdict.icon
+												aria-hidden="true"
+												className={`hidden size-4 shrink-0 sm:block ${verdict.iconStyle}`}
+											/>
+											{lost} lost
+										</li>
+									);
+								})}
+						</ol>
+					</li>
+				))}
+			</ul>
+		</figure>
 	);
 }
