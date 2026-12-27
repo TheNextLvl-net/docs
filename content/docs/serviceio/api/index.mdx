@@ -43,7 +43,7 @@ account.getBalance()
         .fork();
 ```
 
-This never blocks the server, no matter where the economy keeps its data. [Read more about effects](/docs/serviceio/api/effects).
+With every [natively supported](/docs/serviceio/plugins) economy, this does not block the server, no matter where it keeps its data. [Read more about effects](/docs/serviceio/api/effects).
 
 If you need an answer immediately, for example in a chat format, use the methods that start with `getCached`.
 They only answer if the data is in memory.

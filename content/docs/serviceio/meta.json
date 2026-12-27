@@ -31,7 +31,6 @@
 		"api/holograms",
 		"api/characters",
 		"api/placeholders",
-		"api/providers",
-		"api/migration"
+		"api/providers"
 	]
 }

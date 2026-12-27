@@ -7,10 +7,6 @@ icon: BookBookmark
 ServiceIO connects plugins with each other: a shop with the economy, a chat plugin with the prefixes, a tree feller with the claims on your server.
 It replaces Vault and VaultUnlocked, and covers much of what they do not: protection, block logs, holograms, NPCs and placeholders.
 
-<Callout title="Version 3">
-  These pages describe ServiceIO 3. If you wrote a plugin for version 2, see [what changed](/docs/serviceio/api/migration).
-</Callout>
-
 ## Installation
 
 1. Remove Vault or VaultUnlocked
@@ -33,7 +29,7 @@ ServiceIO 3 needs Paper or Folia 1.21.4 or newer.
 ## For Developers
 
 - **One API instead of one hook per plugin.** Your plugin works with [every supported plugin](/docs/serviceio/plugins), and with those that are added later.
-- **Transactions that cannot freeze the server.** Reading and changing data is an [`Effect`](/docs/serviceio/api/effects), which runs where the plugin needs it and continues where you want.
+- **Transactions that do not freeze the server.** Reading and changing data is an [`Effect`](/docs/serviceio/api/effects). With every natively supported plugin, it runs where that plugin needs it, and it continues where you want.
 - **No surprises.** Every plugin supports the core of its category. Everything else is a [feature](/docs/serviceio/api#features) that you look up, instead of a method that throws.
 
 Start with the [repository](/docs/serviceio/api/repository) and the [introduction to the API](/docs/serviceio/api).
