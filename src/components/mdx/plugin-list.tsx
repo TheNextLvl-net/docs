@@ -9,6 +9,7 @@ import {
 	UserRoundCheck,
 	Users,
 } from "lucide-react";
+import { Hint } from "@/components/mdx/hint";
 
 const icons = {
 	economy: Coins,
@@ -27,8 +28,8 @@ interface PluginListProps {
 		icon: keyof typeof icons;
 		/** What other plugins can do with the plugins of this category */
 		description: string;
-		/** `url` is where to download the plugin */
-		plugins: { name: string; url?: string }[];
+		/** `url` is where to download the plugin, `hint` explains an entry without one */
+		plugins: { name: string; url?: string; hint?: string }[];
 	}[];
 }
 
@@ -73,7 +74,13 @@ export function PluginList({ categories }: PluginListProps) {
 												{plugin.name}
 											</a>
 										) : (
-											<span className="block px-2 py-1">{plugin.name}</span>
+											<span className="block px-2 py-1">
+												{plugin.hint ? (
+													<Hint text={plugin.hint}>{plugin.name}</Hint>
+												) : (
+													plugin.name
+												)}
+											</span>
 										)}
 									</li>
 								))}
