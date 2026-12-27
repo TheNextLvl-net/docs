@@ -7,39 +7,89 @@ icon: Gauge
 - **If the data has to be loaded, ServiceIO does not freeze the server.** Vault does, for as long as it takes.
 - **If the data is in memory, all three are equally fast.** ServiceIO does not make such a lookup faster: through Vault, the plugins talk to each other directly in any case.
 
-## When Data Has to Be Loaded
-
-Vault returns its answer directly, so the thread that asks has to wait for it. If that is the server thread, nobody can move in the meantime.
-Methods of ServiceIO return an [effect](/docs/serviceio/api/effects). It loads the data on another thread, and continues on the server thread when it is there.
-
-<BarChart
-  title="How long the server is frozen by 100 balances from a slow economy, shorter is better"
-  unit="ms"
-  series={["Vault", "VaultUnlocked", "ServiceIO"]}
-  groups={[
+<Scorecard
+  names={["Vault", "VaultUnlocked", "ServiceIO"]}
+  rows={[
     {
-      title: "Every balance takes 1 ms to load",
-      bars: [
-        { label: "Vault", value: 105.4, series: 0, detail: "More than two ticks" },
-        { label: "VaultUnlocked", value: 105.5, series: 1, detail: "More than two ticks" },
-        { label: "VaultUnlocked, AsyncEconomy", value: 0.3, series: 1, detail: "If the economy supports it" },
-        { label: "ServiceIO", value: 0.4, series: 2, detail: "Less than 1% of a tick" },
+      title: "Players who are online, data is in memory",
+      results: [
+        { verdict: "good", text: "Fast" },
+        { verdict: "good", text: "Fast" },
+        { verdict: "good", text: "Fast" },
+      ],
+    },
+    {
+      title: "Economy with a database",
+      results: [
+        { verdict: "bad", text: "Freezes the server" },
+        { verdict: "limited", text: "Needs AsyncEconomy" },
+        { verdict: "good", text: "Server keeps running" },
+      ],
+    },
+    {
+      title: "Permissions of offline players",
+      results: [
+        { verdict: "bad", text: "Refused by LuckPerms" },
+        { verdict: "bad", text: "Refused by LuckPerms" },
+        { verdict: "good", text: "Server keeps running" },
+      ],
+    },
+    {
+      title: "Changing money from any thread",
+      results: [
+        { verdict: "bad", text: "Up to the economy" },
+        { verdict: "limited", text: "Needs AsyncEconomy" },
+        { verdict: "good", text: "Uses the right thread" },
       ],
     },
   ]}
 />
 
-| 100 balances, 1 ms each                      | Server frozen | All answers after | Allocated by the server thread |
-|----------------------------------------------|---------------|-------------------|--------------------------------|
-| **Vault**                                    | 105.4 ms      | 105 ms            | 7 KB                           |
-| **VaultUnlocked**                            | 105.5 ms      | 105 ms            | 7 KB                           |
-| **VaultUnlocked**, `AsyncEconomy`            | 0.3 ms        | 50 ms             | 31 KB                          |
-| **Vault**, the caller changes threads itself | 0.2 ms        | 41 ms             | 12 KB                          |
-| **ServiceIO**                                | 0.4 ms        | 50 ms             | 65 KB                          |
+In the last three situations, ServiceIO is only better for plugins that use its API. A plugin that asks through Vault waits like it always did, no matter what is installed.
 
+## When Data Has to Be Loaded
+
+Vault returns its answer directly, so the thread that asks has to wait for it. If that is the server thread, nobody can move in the meantime.
+Methods of ServiceIO return an [effect](/docs/serviceio/api/effects). It loads the data on another thread, and continues on the server thread when it is there.
+
+<FreezeTimeline
+  title="Loading 100 balances that take 1 ms each"
+  end={110}
+  rows={[
+    { label: "Vault", frozen: 105.4, done: 105.4 },
+    { label: "VaultUnlocked", frozen: 105.5, done: 105.5 },
+    { label: "ServiceIO", frozen: 0.4, done: 50 },
+    { label: "VaultUnlocked, AsyncEconomy", frozen: 0.3, done: 50 },
+    { label: "Vault, from another thread", frozen: 0.2, done: 41 },
+  ]}
+/>
+
+A tick takes 50 ms, so Vault makes the server skip two of them.
 The economy in this test is simulated: it does nothing but wait for a millisecond, like one that asks a database.
 
-So there are two ways to avoid the wait without ServiceIO, but both have a catch:
+ServiceIO pays for this with memory. It is the one that allocates the most on the server thread:
+
+<BarChart
+  title="Memory allocated by the server thread for 100 balances, shorter is better"
+  series={["Vault", "VaultUnlocked", "ServiceIO"]}
+  columns={[
+    { title: "Memory", unit: "KB" },
+  ]}
+  groups={[
+    {
+      title: "Same test as above",
+      bars: [
+        { label: "Vault", series: 0, values: [7] },
+        { label: "VaultUnlocked", series: 1, values: [7] },
+        { label: "ServiceIO", series: 2, values: [65] },
+        { label: "VaultUnlocked, AsyncEconomy", series: 1, values: [31] },
+        { label: "Vault, from another thread", series: 0, values: [12] },
+      ],
+    },
+  ]}
+/>
+
+There are two ways to avoid the wait without ServiceIO, but both have a catch:
 
 - **`AsyncEconomy` of VaultUnlocked** is just as good, if the economy implements it. It is optional, only exists for economies, and EssentialsX does not have it. ServiceIO does not offer it to plugins that use VaultUnlocked's API either.
 - **Calling Vault from another thread** only works if the plugin behind it can handle that. Vault cannot tell you. The next two sections show what happens if you guess wrong.
@@ -48,22 +98,33 @@ So there are two ways to avoid the wait without ServiceIO, but both have a catch
 
 LuckPerms has to load the permissions of players who are offline. We asked for 100 of them who were not in memory:
 
-| 100 offline players                          | Result                                            | Server frozen | All answers after |
-|----------------------------------------------|---------------------------------------------------|---------------|-------------------|
-| **Vault** and **VaultUnlocked**              | ❌ LuckPerms refuses with a `ServerThreadLookupException` | –       | –                 |
-| **Vault**, the caller changes threads itself | ✅ All correct                                     | 0.3 ms        | 50 ms             |
-| **ServiceIO**                                | ✅ All correct                                     | 0.3 ms        | 50 ms             |
+<UnitChart
+  title="Answers for 100 offline players, asked on the server thread"
+  series={["Vault", "VaultUnlocked", "ServiceIO"]}
+  rows={[
+    { label: "Vault", result: "Refused, no answers", series: 0, count: 0, total: 100 },
+    { label: "VaultUnlocked", result: "Refused, no answers", series: 1, count: 0, total: 100 },
+    { label: "ServiceIO", result: "All 100 answers", series: 2, count: 100, total: 100 },
+  ]}
+/>
+
+Through Vault, LuckPerms throws a `ServerThreadLookupException`. If the caller changes threads itself, Vault gets all answers as well.
+That takes as long as with ServiceIO: 50 ms, of which the server is busy for 0.3 ms.
 
 ### Money from Several Threads
 
-EssentialsX expects that its balances are changed on the server thread. We made 4,000 deposits of 1 from eight threads at the same time.
-Every one of them was reported as successful:
+EssentialsX expects that its balances are changed on the server thread. We made 4,000 deposits from eight threads at the same time, and repeated that five times.
+Every deposit was reported as successful, but not all of the money arrived:
 
-| 4,000 deposits                  | Money that arrived               |
-|---------------------------------|----------------------------------|
-| **Vault**, five runs            | 3,993 to 3,996. ❌ Always too little |
-| **VaultUnlocked**, five runs    | 3,996 to 3,998. ❌ Always too little |
-| **ServiceIO**, five runs        | 4,000. ✅ Always                  |
+<UnitChart
+  title="Lost deposits out of 20,000, one square for each"
+  series={["Vault", "VaultUnlocked", "ServiceIO"]}
+  rows={[
+    { label: "Vault", result: "26 lost, 4 to 7 in every run", series: 0, count: 26 },
+    { label: "VaultUnlocked", result: "16 lost, 2 to 4 in every run", series: 1, count: 16 },
+    { label: "ServiceIO", result: "None lost", series: 2, count: 0 },
+  ]}
+/>
 
 ServiceIO knows which thread EssentialsX needs and changes the balance there, no matter which thread asks.
 This is not faster, it took 151 instead of 132 ms, but nothing is lost.
@@ -73,12 +134,59 @@ Plugins that use Vault's API on a server with ServiceIO lose money like this as 
 
 This is the normal case for players who are online. The same requests through Vault's API, on the server thread:
 
-| Request                               | Vault              | VaultUnlocked      | ServiceIO          |
-|---------------------------------------|--------------------|--------------------|--------------------|
-| **Permission check**, LuckPerms       | 89 ns, 144 bytes   | 90 ns, 144 bytes   | 90 ns, 144 bytes   |
-| **Is in group**, LuckPerms            | 108 ns, 200 bytes  | 113 ns, 200 bytes  | 108 ns, 200 bytes  |
-| **Balance**, EssentialsX              | 124 ns, 176 bytes  | 120 ns, 176 bytes  | 118 ns, 176 bytes  |
-| **Deposit and withdraw**, EssentialsX | 49 µs, 190 KB      | 49 µs, 190 KB      | 50 µs, 191 KB      |
+<BarChart
+  title="Reading, shorter is better"
+  series={["Vault", "VaultUnlocked", "ServiceIO"]}
+  columns={[
+    { title: "Time", unit: "ns" },
+    { title: "Memory", unit: "bytes" },
+  ]}
+  groups={[
+    {
+      title: "Permission check, LuckPerms",
+      bars: [
+        { label: "Vault", series: 0, values: [89, 144] },
+        { label: "VaultUnlocked", series: 1, values: [90, 144] },
+        { label: "ServiceIO", series: 2, values: [90, 144] },
+      ],
+    },
+    {
+      title: "Is in group, LuckPerms",
+      bars: [
+        { label: "Vault", series: 0, values: [108, 200] },
+        { label: "VaultUnlocked", series: 1, values: [113, 200] },
+        { label: "ServiceIO", series: 2, values: [108, 200] },
+      ],
+    },
+    {
+      title: "Balance, EssentialsX",
+      bars: [
+        { label: "Vault", series: 0, values: [124, 176] },
+        { label: "VaultUnlocked", series: 1, values: [120, 176] },
+        { label: "ServiceIO", series: 2, values: [118, 176] },
+      ],
+    },
+  ]}
+/>
+
+<BarChart
+  title="Changing money, shorter is better"
+  series={["Vault", "VaultUnlocked", "ServiceIO"]}
+  columns={[
+    { title: "Time", unit: "µs" },
+    { title: "Memory", unit: "KB" },
+  ]}
+  groups={[
+    {
+      title: "Deposit and withdraw, EssentialsX",
+      bars: [
+        { label: "Vault", series: 0, values: [49, 190] },
+        { label: "VaultUnlocked", series: 1, values: [49, 190] },
+        { label: "ServiceIO", series: 2, values: [50, 191] },
+      ],
+    },
+  ]}
+/>
 
 The differences are noise. A tick has 50,000,000 nanoseconds, so 1,000 permission checks take 0.2% of it with any of them.
 
@@ -86,30 +194,68 @@ The differences are noise. A tick has 50,000,000 nanoseconds, so 1,000 permissio
 
 On a server with ServiceIO, the same data is also available through its own API and the one of VaultUnlocked. EssentialsX and LuckPerms do not support VaultUnlocked's API themselves, so with VaultUnlocked, plugins that use it cannot reach them.
 
-| Request                               | Vault's API        | VaultUnlocked's API | ServiceIO, cached  | ServiceIO, awaited |
-|---------------------------------------|--------------------|---------------------|--------------------|--------------------|
-| **Permission check**, LuckPerms       | 92 ns, 144 bytes   | 98 ns, 192 bytes    | 89 ns, 64 bytes    | 220 ns, 600 bytes  |
-| **Is in group**, LuckPerms            | 111 ns, 200 bytes  | 226 ns, 616 bytes   | –                  | 224 ns, 584 bytes  |
-| **Balance**, EssentialsX              | 143 ns, 176 bytes  | 141 ns, 344 bytes   | 137 ns, 280 bytes  | 264 ns, 752 bytes  |
-| **Deposit and withdraw**, EssentialsX | 50 µs, 191 KB      | 51 µs, 194 KB       | –                  | 51 µs, 193 KB      |
+<BarChart
+  title="Reading on a server with ServiceIO, shorter is better"
+  series={["Vault's API", "VaultUnlocked's API", "ServiceIO's API"]}
+  columns={[
+    { title: "Time", unit: "ns" },
+    { title: "Memory", unit: "bytes" },
+  ]}
+  groups={[
+    {
+      title: "Permission check, LuckPerms",
+      bars: [
+        { label: "Vault", series: 0, values: [92, 144] },
+        { label: "VaultUnlocked", series: 1, values: [98, 192] },
+        { label: "ServiceIO, cached", series: 2, values: [89, 64] },
+        { label: "ServiceIO, awaited", series: 2, values: [220, 600] },
+      ],
+    },
+    {
+      title: "Is in group, LuckPerms",
+      bars: [
+        { label: "Vault", series: 0, values: [111, 200] },
+        { label: "VaultUnlocked", series: 1, values: [226, 616] },
+        { label: "ServiceIO, awaited", series: 2, values: [224, 584] },
+      ],
+    },
+    {
+      title: "Balance, EssentialsX",
+      bars: [
+        { label: "Vault", series: 0, values: [143, 176] },
+        { label: "VaultUnlocked", series: 1, values: [141, 344] },
+        { label: "ServiceIO, cached", series: 2, values: [137, 280] },
+        { label: "ServiceIO, awaited", series: 2, values: [264, 752] },
+      ],
+    },
+  ]}
+/>
+
+<BarChart
+  title="Changing money on a server with ServiceIO, shorter is better"
+  series={["Vault's API", "VaultUnlocked's API", "ServiceIO's API"]}
+  columns={[
+    { title: "Time", unit: "µs" },
+    { title: "Memory", unit: "KB" },
+  ]}
+  groups={[
+    {
+      title: "Deposit and withdraw, EssentialsX",
+      bars: [
+        { label: "Vault", series: 0, values: [50, 191] },
+        { label: "VaultUnlocked", series: 1, values: [51, 194] },
+        { label: "ServiceIO, awaited", series: 2, values: [51, 193] },
+      ],
+    },
+  ]}
+/>
 
 - **Cached** methods, such as `getCachedPermission`, are as fast as Vault. Use them where you need an answer right away
 - **Awaiting** an effect costs around 130 ns and 400 to 600 bytes more. That is the price for not having to know whether the data is in memory
 
-<Callout title="Compare within a table">
+<Callout title="Compare within a chart">
   All of these requests ran on the same server. The more code uses EssentialsX, the less Java can optimize it, which is why a balance through Vault's API takes 143 instead of 118 ns here.
 </Callout>
-
-## Which One Is Better?
-
-| Situation                                                | Vault                   | VaultUnlocked                | ServiceIO                  |
-|----------------------------------------------------------|-------------------------|------------------------------|----------------------------|
-| Data is in memory                                        | ✅ Fast                  | ✅ Fast                       | ✅ Fast                     |
-| Economy with a database                                  | ❌ Freezes the server    | ⚠️ If it has `AsyncEconomy`  | ✅ Loads on another thread  |
-| Permissions of offline players                           | ❌ Refused by LuckPerms  | ❌ Refused by LuckPerms       | ✅ Loads on another thread  |
-| Changing money from any thread                           | ❌ Up to the economy     | ⚠️ If it has `AsyncEconomy`  | ✅ Uses the right thread    |
-
-This only helps plugins that use ServiceIO's API. A plugin that asks through Vault waits like it always did, no matter what is installed.
 
 ## How It Was Measured
 
@@ -118,7 +264,7 @@ This only helps plugins that use ServiceIO's API. A plugin that asks through Vau
 - Five runs of about two minutes each, every one on freshly started servers and in a different order. Warming up is not included
 - In memory: each request was made at least 60 million times, a deposit with a withdrawal at least 170,000 times. The requests took turns, so that a slow moment does not hit only one of them
 - The three plugins were compared with the same set of requests. For ServiceIO, this took three additional runs, since its servers also measured its own API in the others
-- Loading: 60 times 100 lookups for each row
+- Loading: 60 times 100 lookups for each bar
 - All numbers are medians. In memory, single runs were at most 9% away from them
 
 The numbers of your server will differ, but the relations between them should be similar.
