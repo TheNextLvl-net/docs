@@ -1,85 +1,49 @@
 ---
 title: Placeholders
-description: PlaceholderAPI integration for ServiceIO
+description: The placeholders of ServiceIO for PlaceholderAPI and MiniPlaceholders
 icon: Variable
 ---
 
-
-
-<Callout title="Requirements">
-  ServiceIO v2.3.0+ and [PlaceholderAPI](https://modrinth.com/project/lKEzGugV) are required for placeholder support.
-</Callout>
-
-ServiceIO provides PlaceholderAPI integration, allowing you to use ServiceIO data in other plugins that support placeholders.
-
-## Placeholder Format
-
-All ServiceIO placeholders follow the format:
-```
-%serviceio_<placeholder>%
-```
+ServiceIO brings placeholders for [PlaceholderAPI](https://modrinth.com/project/lKEzGugV) and [MiniPlaceholders](https://modrinth.com/plugin/miniplaceholders).
+Nothing has to be downloaded for them. They show the data of whichever plugin is installed, so you can switch your economy without changing your scoreboard.
 
 ## Available Placeholders
 
-### Player Information
-- `%serviceio_prefix%` - Player's prefix from the permission service
-- `%serviceio_suffix%` - Player's suffix from the permission service  
-- `%serviceio_displayname%` - Player's display name
+| PlaceholderAPI                       | MiniPlaceholders                     | Shows                                                      |
+|--------------------------------------|--------------------------------------|------------------------------------------------------------|
+| `%serviceio_balance%`                | `<serviceio_balance>`                | The balance as a number                                    |
+| `%serviceio_balance_formatted%`      | `<serviceio_balance_formatted>`      | The balance with its currency                              |
+| `%serviceio_bank%`                   | `<serviceio_bank>`                   | The name of the player's bank, their own one if possible   |
+| `%serviceio_bank_balance%`           | `<serviceio_bank_balance>`           | The balance of that bank as a number                       |
+| `%serviceio_bank_balance_formatted%` | `<serviceio_bank_balance_formatted>` | The balance of that bank with its currency                 |
+| `%serviceio_banks%`                  | `<serviceio_banks>`                  | The names of all banks the player can use                  |
+| `%serviceio_prefix%`                 | `<serviceio_prefix>`                 | The prefix                                                 |
+| `%serviceio_suffix%`                 | `<serviceio_suffix>`                 | The suffix                                                 |
+| `%serviceio_group%`                  | `<serviceio_group>`                  | The primary group                                          |
+| `%serviceio_groups%`                 | `<serviceio_groups>`                 | All groups                                                 |
+| `%serviceio_displayname%`            | `<serviceio_displayname>`            | The display name                                           |
+| `%serviceio_version%`                | `<serviceio_version>`                | The version of ServiceIO                                   |
 
-### Economy
-- `%serviceio_balance%` - Player's current balance (raw number)
-- `%serviceio_balance_<world>%` - Player's balance in a specific world (raw number)
-- `%serviceio_balance_formatted%` - Player's current balance (formatted with currency)
-- `%serviceio_balance_formatted_<world>%` - Player's balance in a specific world (formatted with currency)
-
-<Callout type="info" title="Economy Placeholders">
-  Economy placeholders require an economy service provider to be installed and configured with ServiceIO.
+<Callout title="Upgrading from version 2">
+  Placeholders with a world, such as `%serviceio_balance_<world>%`, no longer exist, and `%serviceio_banks%` lists the banks of the player instead of every bank.
 </Callout>
 
-### Banking
-- `%serviceio_bank%` - Name of the player's current bank
-- `%serviceio_bank_balance%` - Player's current bank balance (raw number)
-- `%serviceio_bank_balance_formatted%` - Player's current bank balance (formatted with currency)
-- `%serviceio_bank_<world>%` - Name of the player's bank in a specific world
-- `%serviceio_bank_<world>_balance%` - Bank balance in a specific world (raw number)
-- `%serviceio_bank_<world>_balance_formatted%` - Bank balance in a specific world (formatted with currency)
-- `%serviceio_banks%` - List of all available banks (comma-separated)
-- `%serviceio_banks_<world>%` - List of banks available in a specific world (comma-separated)
+## VaultUnlocked Placeholders
 
-<Callout type="info" title="Bank Placeholders">
-  Bank placeholders require an economy service provider with bank support to be installed and configured with ServiceIO.
-</Callout>
+In PlaceholderAPI, the placeholders of VaultUnlocked work as well:
 
-### Permission Groups
-- `%serviceio_group%` - Player's primary permission group
-- `%serviceio_groups%` - All of player's permission groups (comma-separated)
+- `%vaultunlocked_balance%` and `%vaultunlocked_balanceformatted%`
+- `%vaultunlocked_balance_currency_<currency>%` and `%vaultunlocked_balanceformatted_currency_<currency>%`
+- `%vaultunlocked_currency%` and `%vaultunlocked_currencyplural%`
+- `%vaultunlocked_accounts%` and `%vaultunlocked_accounts_count%`
+- `%vaultunlocked_account_<uuid>%`
+- `%vaultunlocked_can_<permission>_<uuid>%`
 
-### VaultUnlocked Compatibility
+See the [documentation of VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked?tab=readme-ov-file#-vaultunlocked-placeholderapi-placeholders-uuid-based) for details.
 
-ServiceIO also provides VaultUnlocked placeholders using the `%vaultunlocked_<placeholder>%` format for compatibility reasons:
+## Example
 
-- `%vaultunlocked_balance%` - Player's balance
-- `%vaultunlocked_balance_<world>%` - Balance in a specific world
-- `%vaultunlocked_balanceformatted%` - Formatted balance
-- `%vaultunlocked_balance_currency_<currency>%` - Balance in a specific currency
-- `%vaultunlocked_accounts%` - List of accounts the player is a member of
-- `%vaultunlocked_accounts_count%` - Number of accounts the player belongs to
-
-<Callout type="info" title="VaultUnlocked Placeholders">
-  See the [VaultUnlocked documentation](https://github.com/TheNewEconomy/VaultUnlocked?tab=readme-ov-file#-vaultunlocked-placeholderapi-placeholders-uuid-based) for the complete list of available placeholders.
-</Callout>
-
-## Usage Examples
-
-### In Chat Formats
 ```yaml
-# Example chat format using ServiceIO placeholders
-format: "%serviceio_prefix%%player_name%%serviceio_suffix%: %message%"
-```
-
-### In Scoreboards
-```yaml
-# Example scoreboard using economy data
 title: "Server Info"
 lines:
   - "Balance: %serviceio_balance_formatted%"
@@ -87,33 +51,13 @@ lines:
   - "Rank: %serviceio_group%"
 ```
 
-### World-Specific Economy
-```yaml
-# Show balance for specific world
-balance-message: "Your balance in %world%: %serviceio_balance_formatted_world%"
-
-# Bank balance in a specific world  
-bank-info: "Your bank in the nether: %serviceio_bank_nether_balance_formatted%"
-```
-
-### Multi-Bank Setup
-```yaml
-# List all available banks
-bank-list: "Available banks: %serviceio_banks%"
-
-# Show player's current bank
-current-bank: "Your current bank: %serviceio_bank%"
-```
-
 ## Troubleshooting
 
-<Callout type="error" title="Placeholder Not Working?">
-  Ensure that:
-  1. ServiceIO v2.3.0+ is installed (`/version ServiceIO`)
-  2. [PlaceholderAPI](https://modrinth.com/project/lKEzGugV) is installed and enabled
-  3. The relevant service provider (economy, permissions...) is installed and working
-  4. ServiceIO has successfully detected the service provider (`/service info`)
-  5. There is no typo in the placeholder and it is properly used (`%serviceio_<placeholder>%`)
-</Callout>
+If a placeholder shows up as it was written:
 
-If a placeholder shows the literal placeholder text instead of the expected value, check your configuration and ensure the appropriate service providers are properly installed and configured.
+1. Check it for typos
+2. Run `/service info placeholders` to see whether the placeholder plugin was found
+3. Run `/service info` to see whether a plugin for the data was found, such as an economy
+4. If you use the [compatibility mode](/docs/serviceio/guide/compatibility), ServiceIO's placeholders are not available
+
+Plugins can offer their own placeholders for both plugins [with one definition](/docs/serviceio/api/placeholders).

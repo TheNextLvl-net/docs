@@ -1,0 +1,80 @@
+---
+title: Introduction
+description: The concepts all parts of the ServiceIO API share
+icon: Code
+---
+
+ServiceIO has one interface per category, the **controller**. A plugin that provides something implements it, and your plugin asks for it.
+
+| Category                                             | Controller                                | For example                       |
+|------------------------------------------------------|-------------------------------------------|-----------------------------------|
+| [Economy and banks](/docs/serviceio/api/economy)     | `EconomyController`, `BankController`     | Balances, transactions            |
+| [Permissions](/docs/serviceio/api/permissions)       | `PermissionController`                    | Permissions, groups, prefixes     |
+| [Protection](/docs/serviceio/api/protection)         | `ProtectionController`                    | May this player break this block? |
+| [Block logs](/docs/serviceio/api/block-logs)         | `BlockLogController`                      | Who broke this block?             |
+| [Holograms](/docs/serviceio/api/holograms)           | `HologramController`                      | Lines, pages, clicks              |
+| [Characters](/docs/serviceio/api/characters)         | `CharacterController`                     | NPCs                              |
+| [Placeholders](/docs/serviceio/api/placeholders)     | `PlaceholderController`                   | Your own placeholders             |
+
+## Finding a Service
+
+```java
+var economy = Services.require(EconomyController.class);
+
+Services.find(HologramController.class).ifPresent(holograms ->
+        player.sendMessage("Holograms are from " + holograms.getName()));
+```
+
+`require` throws an exception if there is none, `find` returns an `Optional`.
+Look a service up when you need it instead of keeping it in a field, because plugins can be enabled and disabled while the server runs.
+
+## Effects
+
+Everything that might have to load or save something returns an `Effect`. **It does nothing until you run it**:
+
+```java
+var account = Services.require(EconomyController.class).getAccount(player);
+
+account.getBalance()
+        .thenSync(balance -> {
+            player.sendMessage("You have " + balance);
+            return balance;
+        })
+        .fork();
+```
+
+This never blocks the server, no matter where the economy keeps its data. [Read more about effects](/docs/serviceio/api/effects).
+
+If you need an answer immediately, for example in a chat format, use the methods that start with `getCached`.
+They only answer if the data is in memory.
+
+## Features
+
+Every plugin supports the methods of the controller. What only some of them can do is a **feature**:
+
+```java
+var economy = Services.require(EconomyController.class);
+
+economy.getFeature(Leaderboard.class).ifPresent(leaderboard ->
+        leaderboard.getTopAccounts(economy.getDefaultCurrency(), 0, 10)
+                .tap(accounts -> accounts.forEach(account ->
+                        player.sendMessage(account.owner() + ": " + account.balance())))
+                .fork());
+```
+
+- `getFeature` returns an `Optional`
+- `hasFeature` tells whether it is there
+- `require` returns it or throws an exception, for plugins that cannot do without
+
+Accounts, users, groups, holograms and characters have features as well.
+
+## The Plugin Behind It
+
+If you need something only one plugin has, `unwrap` returns its own object:
+
+```java
+Optional<Hologram> hologram = Services.require(HologramController.class).getHologram("welcome");
+Optional<TextDisplay> display = hologram.flatMap(found -> found.unwrap(TextDisplay.class));
+```
+
+Which types there are depends on the plugin. It returns an empty `Optional` for all others.

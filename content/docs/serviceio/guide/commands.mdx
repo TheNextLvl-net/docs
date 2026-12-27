@@ -1,0 +1,33 @@
+---
+title: Commands & Permissions
+description: The commands and permissions of ServiceIO
+icon: Terminal
+---
+
+## Commands
+
+| Command                                         | What it does                                                    | Permission        |
+|-------------------------------------------------|-----------------------------------------------------------------|-------------------|
+| `/service info`                                 | Lists the plugins that were found, by category                  | `service.info`    |
+| `/service info <category>`                      | Lists the plugins of one category                               | `service.info`    |
+| `/service convert <category> <source> <target>` | [Copies data](/docs/serviceio/guide/converting) between plugins | `service.convert` |
+
+The categories of `/service info` are `banks`, `block-logs`, `characters`, `economy`, `holograms`, `permissions`, `placeholders` and `protections`.
+`characters` are the NPCs.
+
+## Permissions
+
+All permissions are granted to operators by default.
+
+| Permission        | Grants                                                |
+|-------------------|-------------------------------------------------------|
+| `service.admin`   | All commands                                          |
+| `service.info`    | `/service info`                                       |
+| `service.convert` | `/service convert`                                    |
+| `vault.admin`     | The same as `service.admin`, for old permission files |
+
+## Testing Providers
+
+`/service test` is no longer part of ServiceIO. If you develop a provider or want to report a bug, install
+[ServiceIO-Diagnostics](https://github.com/TheNextLvl-net/service-io/blob/main/diagnostics/README.md) next to it and run `/service-test`.
+It creates and deletes accounts, groups and holograms, so use a test server if you can.

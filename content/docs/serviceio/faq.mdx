@@ -11,25 +11,40 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion"
     title="Why should I use ServiceIO?"
     id="why-serviceio"
   >
-    ServiceIO not only provides the Vault and VaultUnlocked API, but also provides a lot of additional features.<br/>
-    It is designed to be a drop-in replacement for Vault, but with more features and a nicer API.
+    ServiceIO is a drop-in replacement for Vault and VaultUnlocked, so your plugins keep working.
+    In addition, it connects plugins that Vault does not cover: protection, block logs, holograms, NPCs and placeholders.
 
-    From a user perspective, ServiceIO offers the ability to convert between any given service providers.<br/>
-    This, for example, allows you to switch out your Permissions, NPC or Holograms plugin effortlessly.<br/>
-    Vault only offers this for Economy services, while ServiceIO offers this for all providers.
-
-    In addition to the standard Vault interfaces, ServiceIO provides a common **NPC** and **Hologram API**,<br/>
-    which allows developers to support multiple plugins without having to implement the same functionality multiple times.
+    As a server admin, you can [switch to another plugin](/docs/serviceio/guide/converting) without losing data, not only for economies.
+    As a developer, you write against one API instead of one hook per plugin.
 
   </Accordion>
   <Accordion 
     title="How does ServiceIO work?"
     id="links"
   >
-    ServiceIO provides both the Vault and VaultUnlocked API and creates a so called _Wrapper_ around those APIs.  
-    The wrapper _wraps_ our controller based API to a Vault interface, which is then used by other plugins.  
-    The same concept applies the other way around by wrapping the Vault interface to our controller based API.  
-    This allows users of the ServiceIO API to use the Vault API without having to implement it themselves, and again, the other way around.
+    Plugins register what they offer, such as an economy, through Vault, VaultUnlocked or ServiceIO.
+    ServiceIO creates a _wrapper_ for the other two, so everyone finds it, no matter which API they use.
+    For [many plugins](/docs/serviceio/plugins) it also brings the implementation itself, which offers more than Vault can express.
+  </Accordion>
+  <Accordion
+    title="Does ServiceIO slow down my server?"
+    id="performance"
+  >
+    No. Through Vault, plugins talk to each other directly, as they do with VaultUnlocked.
+    The [measurements](/docs/serviceio/performance) show the details.
+  </Accordion>
+  <Accordion
+    title="Does ServiceIO store any data?"
+    id="data"
+  >
+    No. Balances, groups, claims and everything else stay in the plugin they came from.
+  </Accordion>
+  <Accordion
+    title="Why do /balance and /pay of EssentialsX ignore my economy?"
+    id="essentials-economy"
+  >
+    EssentialsX only uses the economy of another plugin if there is a plugin named exactly "Vault".
+    Enable the [compatibility mode](/docs/serviceio/guide/compatibility) in this case. Other plugins use the right economy without it.
   </Accordion>
   <Accordion 
     title="Will ServiceIO ever support older Minecraft versions?"
@@ -71,13 +86,10 @@ import { Accordion, Accordions } from "fumadocs-ui/components/accordion"
     title="One of my plugins doesn't recognize ServiceIO as Vault?"
     id="plugin-not-recognized"
   >
-    If one of your plugins doesn't recognize ServiceIO as a Vault provider, you can try to enable the **experimental** compatibility mode.
-    <Callout type="warning" title="Warning">
-      This mode is experimental and may not work with all plugins and could in return also cause issues with other plugins.  
-      It is recommended to only use this mode as a last resort, and to report the incompatible plugin to us on [GitHub](https://github.com/TheNextLvl-net/service-io/issues/new?template=incompatible_plugin.yml).
-    </Callout>
+    Some plugins only accept a plugin that is named exactly "Vault".
+    The [compatibility mode](/docs/serviceio/guide/compatibility) makes ServiceIO use that name, but it has drawbacks, so read about it first.
 
-    To enable the compatibility mode, set the environment variable `COMPATIBILITY_MODE=true`
+    Please also [report the plugin](https://github.com/TheNextLvl-net/service-io/issues/new?template=incompatible_plugin.yml) if it is not on the [list](https://github.com/TheNextLvl-net/service-io/issues/62).
 
   </Accordion>
 </Accordions>

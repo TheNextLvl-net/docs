@@ -14,6 +14,7 @@ import type { GetLayoutTabsOptions } from "fumadocs-ui/layouts/shared";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { usePostHog } from "posthog-js/react";
 import { use } from "react";
+import { BarChart } from "@/components/mdx/bar-chart";
 import { Mermaid } from "@/components/mdx/mermaid";
 import { docsClient } from "@/lib/collections";
 import { baseOptions } from "@/lib/layout.shared";
@@ -125,6 +126,7 @@ function DocsContent({ path }: { path: string }) {
 				<MDX
 					components={{
 						...defaultMdxComponents,
+						BarChart,
 						Mermaid,
 					}}
 				/>

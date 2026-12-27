@@ -1,0 +1,99 @@
+---
+title: Performance
+description: What ServiceIO costs compared to VaultUnlocked, and how it was measured
+icon: Gauge
+---
+
+Plugins check permissions and balances all the time, so whatever sits in between has to be fast.
+**Through Vault, a lookup takes as long with ServiceIO as with VaultUnlocked**, because the plugins talk to each other directly.
+Only when ServiceIO has to translate between two APIs does it add something: around 40 ns for a permission of LuckPerms and 60 ns for a balance of EssentialsX.
+
+<BarChart
+  title="Time per lookup, shorter is better"
+  unit="ns"
+  series={["VaultUnlocked", "ServiceIO"]}
+  groups={[
+    {
+      title: "Permission check, LuckPerms",
+      bars: [
+        { label: "Vault API", value: 96, series: 0, detail: "144 bytes allocated" },
+        { label: "Vault API ", value: 95, series: 1, detail: "144 bytes allocated" },
+        { label: "ServiceIO API", value: 91, series: 1, detail: "Answered from memory with getCachedPermission" },
+        { label: "VaultUnlocked API, translated", value: 133, series: 1, detail: "64 bytes allocated, not available with VaultUnlocked" },
+      ],
+    },
+    {
+      title: "Balance, EssentialsX",
+      bars: [
+        { label: "Vault API", value: 127, series: 0, detail: "176 bytes allocated" },
+        { label: "Vault API ", value: 116, series: 1, detail: "176 bytes allocated" },
+        { label: "ServiceIO API", value: 118, series: 1, detail: "Answered from memory with getCachedBalance" },
+        { label: "VaultUnlocked API, translated", value: 175, series: 1, detail: "384 bytes allocated, not available with VaultUnlocked" },
+      ],
+    },
+  ]}
+/>
+
+<Callout title="Reading the numbers">
+  A nanosecond is a billionth of a second. A tick has 50,000,000 of them, so 1,000 permission checks of 95 ns take 0.2% of a tick.
+  Differences of about 10% are noise: both balances through Vault run exactly the same code of EssentialsX.
+</Callout>
+
+## In Detail
+
+LuckPerms and EssentialsX register themselves with Vault, but not with VaultUnlocked's newer API.
+With VaultUnlocked, plugins that use the newer API cannot reach them at all. ServiceIO translates for them.
+
+| Request                                | VaultUnlocked, Vault API | ServiceIO, Vault API | ServiceIO, VaultUnlocked API | ServiceIO API |
+|----------------------------------------|--------------------------|----------------------|------------------------------|---------------|
+| **Permission check**, LuckPerms        | 96 ns                    | 95 ns                | 133 ns                       | 91 ns         |
+| **Is in group**, LuckPerms             | 118 ns                   | 117 ns               | 132 ns                       | –             |
+| **Balance**, EssentialsX               | 127 ns                   | 116 ns               | 175 ns                       | 118 ns        |
+| **Deposit and withdraw**, EssentialsX  | 55.4 µs                  | 54.7 µs              | 54.9 µs                      | –             |
+
+For comparison, Bukkit's own `Player#hasPermission` with LuckPerms takes 61 ns.
+
+### The Cost of Translating
+
+To see only what ServiceIO adds, the same requests were made to an economy and a permission plugin that do nothing except return a constant:
+
+| Request                  | Directly | Translated by ServiceIO |
+|--------------------------|----------|-------------------------|
+| **Permission check**     | 2 ns     | 17 ns                   |
+| **Is in group**          | 2 ns     | 14 ns                   |
+| **Balance**              | 3 ns     | 70 ns                   |
+| **Deposit and withdraw** | 5 ns     | 585 ns                  |
+
+Balances cost more than permissions, since they are converted from `double` to `BigDecimal`.
+Transactions also make sure that two of them cannot overwrite each other. In both cases, the economy itself takes far longer.
+
+### Protection
+
+| Request                                             | Time  |
+|-----------------------------------------------------|-------|
+| GriefPrevention alone                               | 32 ns |
+| The server's spawn protection alone                 | 26 ns |
+| `Protection.canDestroy`, which asks both of them    | 69 ns |
+
+## Why It Is Fast
+
+- Answers that are in memory are returned right away. Nothing is scheduled, and no other thread is involved.
+- Wrappers remember which plugin they belong to, instead of searching for it on every request.
+- Players are passed on as they are, instead of being turned into a name and looked up again.
+
+The reasoning is written down in [decision 29](https://github.com/TheNextLvl-net/service-io/blob/main/docs/adr/0029-fast-paths.md).
+
+### What You Can Do as a Developer
+
+- **Pass the player, not the name.** Vault still has methods that take a name. The server needs around 60 ns to find the player again.
+- **Ask for cached values** where the thread must not wait: `getCachedPermission`, `getCachedPrefix` and `getCachedBalance`.
+- **Combine steps with effects** instead of waiting for each of them.
+
+## How It Was Measured
+
+- Paper 26.4.1 build 81 on Java 25 with a heap of 4 GB, on an Intel Core i7-12700KF
+- VaultUnlocked 2.21.1 and a development build of ServiceIO 3, with LuckPerms 5.5.95, EssentialsX 2.22.1 and GriefPrevention
+- One player online, all requests from the server thread
+- Every request was repeated for 80 ms after warming up. The numbers are the median of nine such rounds, averaged over two starts of the server
+
+The numbers of your server will differ, but the relations between them should be similar.

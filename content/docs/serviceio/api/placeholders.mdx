@@ -1,0 +1,40 @@
+---
+title: Placeholders
+description: Placeholders for PlaceholderAPI and MiniPlaceholders at once
+icon: Variable
+---
+
+## Offering Your Own
+
+Define your placeholders once, and they work in every placeholder plugin that is installed:
+
+```java
+Expansion.builder(plugin, "duels")
+        .global("arenas", arguments -> Component.text(getArenas()))
+        .player("wins", (player, arguments) -> Component.text(getWins(player)))
+        .relational("rival", (player, other, arguments) -> Component.text(isRival(player, other) ? "⚔" : ""))
+        .build().register();
+```
+
+| Kind         | PlaceholderAPI         | MiniPlaceholders      |
+|--------------|------------------------|-----------------------|
+| `global`     | `%duels_arenas%`       | `<duels_arenas>`      |
+| `player`     | `%duels_wins%`         | `<duels_wins>`        |
+| `relational` | `%rel_duels_rival%`    | `<duels_rel_rival>`   |
+| Arguments    | `%duels_wins:ranked%`  | `<duels_wins:ranked>` |
+
+- Placeholders can be asked for on any thread and have to answer immediately, so return something that is in memory
+- If you return `null`, the placeholder stays in the text as it is
+- The order in which plugins are enabled does not matter, and the placeholders disappear when your plugin is disabled
+
+## Using Them
+
+```java
+player.sendMessage(Placeholders.parse("<green>%player_name% won <duels_wins> times", player));
+```
+
+The text is written in [MiniMessage](https://docs.papermc.io/adventure/minimessage/) and can use the placeholders of both plugins.
+Tags in their values are not parsed, so a player cannot smuggle a click event into a message with their nickname.
+
+`Placeholders.parseRelational` is for texts about two players. `Placeholders.resolver` returns the placeholders as a `TagResolver`,
+for texts that something else parses, such as translations.

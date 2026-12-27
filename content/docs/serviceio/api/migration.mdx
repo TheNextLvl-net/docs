@@ -1,0 +1,40 @@
+---
+title: Migrating to Version 3
+description: What changed for plugins that use the API of version 2
+icon: CircleArrowUp
+---
+
+Version 3 is a new API with the same ideas. If your plugin only uses the interfaces of Vault or VaultUnlocked, **nothing changes** for you.
+
+## Everywhere
+
+- Methods that load or save return an [`Effect`](/docs/serviceio/api/effects) instead of a `CompletableFuture`. It does nothing until you run it. `toFuture()` gives you a future again
+- What not every plugin supports is a [feature](/docs/serviceio/api#features) instead of a capability
+- `Services.find` and `Services.require` look up a controller
+- What only one plugin had was removed. [`unwrap`](/docs/serviceio/api#the-plugin-behind-it) returns the object of the plugin itself
+
+## Economy
+
+- Amounts are `BigDecimal`, and transactions produce a `TransactionResult` with the reason if they are refused
+- Balances per world and the creation of currencies were removed
+
+## Permissions
+
+- `GroupController` and `ChatController` were removed. `PermissionController` covers both, with groups, prefixes and metadata as features
+- `in(world)` selects a world, instead of a second variant of every method
+- `/service info` and `/service convert` have `permissions` instead of `chat` and `groups`
+
+## Holograms
+
+- Lines are values that cannot be changed. Use `editLines` or `setLines` to replace them
+- Renaming was removed
+
+## Characters
+
+- Characters have an ID from their plugin, which you should use instead of the name
+- `setSpawned` replaces spawning, despawning and respawning
+- `PlayerInteractCharacterEvent` tells which kind of click it was
+
+## New
+
+[Protection](/docs/serviceio/api/protection), [block logs](/docs/serviceio/api/block-logs) and [placeholders](/docs/serviceio/api/placeholders)

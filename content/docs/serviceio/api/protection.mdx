@@ -1,0 +1,47 @@
+---
+title: Protection
+description: Ask all protection plugins at once
+icon: Shield
+---
+
+If your plugin changes the world for a player, such as a tree feller, a spell or a shop, ask first:
+
+```java
+if (!Protection.canDestroy(player, block.getLocation())) return;
+block.breakNaturally();
+```
+
+This asks every protection plugin on the server, along with the server's spawn protection. Something is allowed if none of them forbids it.
+
+- It follows the rules of the plugins, without fake events that other plugins would count or log
+- The player is never sent a message
+- The answer is immediate. Ask on the thread that owns the location
+
+## What You Can Ask
+
+| Method                         | Question                                                    |
+|--------------------------------|-------------------------------------------------------------|
+| `canPlace`, `canDestroy`       | May they place or break a block?                            |
+| `canEdit`                      | May they change a block, such as the text of a sign?        |
+| `canInteract`                  | May they use a block or an entity?                          |
+| `canInteractPhysical`          | May they step on a pressure plate?                          |
+| `canTrample`                   | May they trample farmland?                                  |
+| `canShear`                     | May they shear an entity?                                   |
+| `canAttack`, `canKnockback`    | May they hurt or push an entity?                            |
+| `canEnter`, `canLeave`         | May they go somewhere?                                      |
+
+The entity can be `null` if nobody in particular does it, for example for a machine. Then, only what everyone may do is allowed.
+
+## Areas
+
+Most plugins can tell which areas are at a location, and whom they belong to:
+
+```java
+for (var registration : Bukkit.getServicesManager().getRegistrations(ProtectionController.class)) {
+    registration.getProvider().getFeature(Areas.class).ifPresent(areas ->
+            areas.getAreas(location).forEach(area ->
+                    player.sendMessage(area.getId() + " belongs to " + area.getOwners())));
+}
+```
+
+Creating or changing areas is left to the plugins, since they are too different for a common API. Use [`unwrap`](/docs/serviceio/api#the-plugin-behind-it) if you support one in particular.

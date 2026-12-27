@@ -1,78 +1,55 @@
 ---
 title: Overview
-description: A vault drop-in replacement with a new and modern api
+description: A drop-in replacement for Vault that connects your plugins
 icon: BookBookmark
 ---
 
-ServiceIO is a powerful, modern replacement for Vault that provides a comprehensive service layer for Minecraft servers.
-It offers the traditional Vault API and the VaultUnlocked API while extending functionality far beyond what Vault provides.
+ServiceIO connects plugins with each other: a shop with the economy, a chat plugin with the prefixes, a tree feller with the claims on your server.
+It replaces Vault and VaultUnlocked, and covers much of what they do not: protection, block logs, holograms, NPCs and placeholders.
 
-**100% Vault and VaultUnlocked compatibility**, just remove the Vault plugin and drop in ServiceIO.
+<Callout title="Version 3">
+  These pages describe ServiceIO 3. If you wrote a plugin for version 2, see [what changed](/docs/serviceio/api/migration).
+</Callout>
 
-## What is ServiceIO?
+## Installation
 
-ServiceIO is designed as a drop-in replacement for Vault, but with significantly more features and a cleaner, more modern API.
-While Vault focuses primarily on economy services, ServiceIO provides unified interfaces for:
+1. Remove Vault or VaultUnlocked
+2. Put [ServiceIO](https://modrinth.com/project/MNPyHOe7#download) into the `plugins` folder
+3. Restart the server
 
-- **Economy Services** - Balance management, transactions, and banking  
-- **Permission Services** - Groups and permissions  
-- **NPC Services** - NPC management  
-- **Hologram Services** - Unified hologram API  
-- **Chat Services** - Chat formatting and prefixes/suffixes  
-- **Service Conversion** - Convert data between different service providers
+Plugins that ask for Vault or VaultUnlocked find ServiceIO instead, and everything registered through the old API keeps working.
+Run `/service info` to see which plugins were found.
 
-## Key Features
+ServiceIO 3 needs Paper or Folia 1.21.4 or newer.
 
-### Service Provider Flexibility
+## For Server Admins
 
-ServiceIO allows you to switch between different service providers (like economy or permission plugins) without losing your data.
-The built-in conversion system lets you migrate from one plugin to another seamlessly.
-While Vault offers the same functionality for economy services, ServiceIO makes it possible for all services.
-This allows you to switch from, lets say, GroupManager to LuckPerms in a breeze, or from Citizens to FancyNPCs.
+- **Nothing else changes.** Vault plugins keep working and [take just as long](/docs/serviceio/performance) as with VaultUnlocked. If a plugin insists on a plugin named Vault, there is a [compatibility mode](/docs/serviceio/guide/compatibility).
+- **Switch plugins without losing data.** [`/service convert`](/docs/serviceio/guide/converting) copies accounts, banks, groups, prefixes, holograms and NPCs from one plugin to another.
+- **Plugins respect your claims.** A plugin made for ServiceIO asks all your [protection plugins](/docs/serviceio/plugins) at once.
+- **Nothing extra to look after.** ServiceIO stores no balances, groups or claims of its own. You can remove it again without losing data.
+- **Placeholders** for [PlaceholderAPI and MiniPlaceholders](/docs/serviceio/guide/placeholders).
 
+## For Developers
 
-### Full Compatibility
-- **Vault API** - Complete drop-in replacement
-- **VaultUnlocked API** - Modern async-capable alternative
-- **Paper & Folia** - Optimized for modern server software
-- **PlaceholderAPI** - Extensive placeholder support
+- **One API instead of one hook per plugin.** Your plugin works with [every supported plugin](/docs/serviceio/plugins), and with those that are added later.
+- **Transactions that cannot freeze the server.** Reading and changing data is an [`Effect`](/docs/serviceio/api/effects), which runs where the plugin needs it and continues where you want.
+- **No surprises.** Every plugin supports the core of its category. Everything else is a [feature](/docs/serviceio/api#features) that you look up, instead of a method that throws.
 
-## Supported Services
-
-### Economy
-- Balance management (per-world support)
-- Banking systems
-- Currency formatting
-- Multi-language support
-- Support for multiple currencies
-
-### Permissions
-- Group management
-- Permission assignment
-- Prefix/suffix handling
-- Inheritance systems
-- World-specific permissions
-
-### NPC Management
-- Unified NPC API
-- Event handling
-
-### Holograms
-- Unified Hologram API
-- Dynamic content updates
+Start with the [repository](/docs/serviceio/api/repository) and the [introduction to the API](/docs/serviceio/api).
 
 ## How does ServiceIO Work?
 
-ServiceIO uses a wrapper-based architecture that creates a bridge between different service APIs:
+A plugin registers what it offers through one of the APIs. ServiceIO wraps it, so that it is available through the others as well:
 
 ```mermaid
 graph TD;
-subgraph AA [Plugins]
-A[Vault plugin];
-B[ServiceIO plugin];
-C[VaultUnlocked plugin];
+subgraph AA [Plugins that ask]
+A[Vault];
+B[ServiceIO];
+C[VaultUnlocked];
 end
-subgraph BB [Wrapped Services]
+subgraph BB [Plugins that answer]
 E[Vault];
 F[ServiceIO];
 G[VaultUnlocked];
@@ -86,24 +63,4 @@ Z --> F;
 Z --> G;
 ```
 
-This design allows:
-- **Multi-directional Compatibility** - Vault plugins work with modern services and vice versa
-- **Service Abstraction** - Switch providers without changing your plugins
-- **Enhanced Features** - Access advanced features through the ServiceIO API
-
-## Why Choose ServiceIO?
-
-### For Server Administrators
-- **Easy Migration** - Convert between different plugins effortlessly
-- **Better Performance** - Optimized for modern server software
-- **Comprehensive Support** - Handles economy, permissions, NPCs, and more
-
-### For Developers
-- **Clean APIs** - Modern, well-documented interfaces
-- **Future-Proof** - Built for current and upcoming Minecraft versions
-- **Type Safety** - Better IDE support and fewer runtime errors
-
-### For Players
-- **Seamless Experience** - All your favorite plugins work together
-- **Data Preservation** - Never lose progress during plugin changes
-- **Better Performance** - Faster responses and reduced lag
+A plugin that asks through the same API the other one uses talks to it directly, without anything in between.

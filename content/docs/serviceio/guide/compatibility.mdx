@@ -1,46 +1,33 @@
 ---
 title: Compatibility Mode
-description: Enable experimental compatibility mode for problematic plugins
+description: For plugins that insist on a plugin named Vault
 icon: Settings
 ---
 
-ServiceIO includes an experimental compatibility mode designed to resolve issues with plugins that don't properly recognize ServiceIO as a Vault provider.
-This mode modifies how ServiceIO is loaded by the server making it appear like the original Vault plugin.
+Most plugins find ServiceIO when they look for Vault. Some only accept a plugin whose name is exactly "Vault".
+The compatibility mode makes ServiceIO use that name.
 
-<Callout type="warning" title="Experimental Feature">
-  Compatibility mode is experimental and may not work with all plugins.  
-  It could potentially cause issues with other plugins.  
-  Use this mode only as a last resort and report any problems to our [Issue Tracker](https://github.com/TheNextLvl-net/service-io/issues/new?template=incompatible_plugin.yml).
+<Callout type="warning" title="Only as a last resort">
+  In this mode, ServiceIO cannot support other plugins [natively](/docs/serviceio/plugins), see [below](#what-does-not-work).
+  Please also [report the plugin](https://github.com/TheNextLvl-net/service-io/issues/new?template=incompatible_plugin.yml) that needs it.
 </Callout>
 
-## When to Use Compatibility Mode
+## When You Need It
 
-Enable compatibility mode if you encounter:
+- A plugin reports that Vault is missing
+- **EssentialsX with another economy:** if a plugin other than EssentialsX manages the money, `/eco`, `/pay` and `/balance` of EssentialsX ignore it and use balances of their own. If EssentialsX is your economy, you do not need this mode
 
-### Common Compatibility Issues
+The [known incompatible plugins](https://github.com/TheNextLvl-net/service-io/issues/62) are listed on GitHub.
 
-- **Plugin Not Detecting Vault**: A plugin reports, e.g. "Vault not found"
-- **Service Registration Problems**: Plugins that directly check for specific Vault implementation classes
-- **Custom Vault Hooks**: Plugins that use non-standard methods to access Vault services
+## How to Enable It
 
-### How to Enable Compatibility Mode
-
-To enable compatibility mode, start your server with the `COMPATIBILITY_MODE` environment variable set to `true`.
-
-For example, in a Linux environment, you can start your server with:
-
-```bash
-export COMPATIBILITY_MODE=true
-java -jar server.jar --nogui
-```
-
-Or if your setup doesnt allow exporting environment variables, you can use:
+Start the server with the environment variable `COMPATIBILITY_MODE`:
 
 ```bash
 COMPATIBILITY_MODE=true java -jar server.jar --nogui
 ```
 
-In docker (compose) you can set the environment variable like this:
+With Docker Compose:
 
 ```yaml
 services:
@@ -48,5 +35,21 @@ services:
     image: your_image
     environment:
       - COMPATIBILITY_MODE=true
-    ...
 ```
+
+Some plugins also check the version. You can choose which one ServiceIO claims to have:
+
+| Value                         | Version                          |
+|-------------------------------|----------------------------------|
+| `true` or `2`                 | 2.19.0, a version of VaultUnlocked |
+| `1`                           | 1.7.3, the last version of Vault |
+| A version, such as `2.21.1`   | That version                     |
+| `false`                       | The mode is disabled             |
+
+## What Does Not Work
+
+The server only lets ServiceIO access other plugins under its own name. With another name:
+
+- Plugins are only supported through Vault and VaultUnlocked, or if they support ServiceIO themselves. The [native support](/docs/serviceio/plugins) for protection plugins, block logs, holograms and NPCs is not available
+- ServiceIO's placeholders are missing from PlaceholderAPI
+- The console shows a `NoClassDefFoundError` for the plugins that ServiceIO tried to support
