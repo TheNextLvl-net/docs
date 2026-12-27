@@ -17,6 +17,7 @@ import { use } from "react";
 import { FreezeTimeline, LossGrid, Scorecard } from "@/components/mdx/charts";
 import { Hint } from "@/components/mdx/hint";
 import { Mermaid } from "@/components/mdx/mermaid";
+import { PluginList } from "@/components/mdx/plugin-list";
 import { docsClient } from "@/lib/collections";
 import { baseOptions } from "@/lib/layout.shared";
 import { source } from "@/lib/source";
@@ -130,6 +131,7 @@ function DocsContent({ path }: { path: string }) {
 						FreezeTimeline,
 						Hint,
 						LossGrid,
+						PluginList,
 						Scorecard,
 						Mermaid,
 					}}

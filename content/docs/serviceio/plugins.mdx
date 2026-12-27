@@ -1,22 +1,146 @@
 ---
 title: Supported Plugins
-description: Plugins that ServiceIO supports natively
+description: Which of your plugins work with ServiceIO, and what that means
 icon: Blocks
 ---
 
-| Category                          | Supported natively                                                                                                                                                                                                                           |
-|-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Economy**                       | EssentialsX, ExcellentEconomy, EzEconomy, openeco, PlayerPoints, RedisEconomy, TheNewEconomy, TotalEconomy, zEssentials                                                                                                                      |
-| **Banks**                         | BankAccounts, EzEconomy, MultiBank, TheNewEconomy                                                                                                                                                                                            |
-| **Permissions, groups, prefixes** | LuckPerms, GroupManager                                                                                                                                                                                                                      |
-| **Protection**                    | WorldGuard, GriefPrevention, PlotSquared, Towny, RedProtect, SuperiorSkyblock2, Bolt, Skyllia, BentoBox, Residence, SimpleClaimSystem, LandClaimPlugin, Dominion, IridiumSkyblock, HuskClaims, HuskTowns, LWCX, the server's spawn protection |
-| **Block logs**                    | CoreProtect, Prism, Hawkeye                                                                                                                                                                                                                  |
-| **Holograms**                     | DecentHolograms, FancyHolograms, GHolo, HologramLib, AdvancedDisplays, Illusion                                                                                                                                                              |
-| **NPCs**                          | Citizens, FancyNpcs, NPC-Plugin, ZNPCsPlus, CustomNPCs                                                                                                                                                                                       |
-| **Placeholders**                  | PlaceholderAPI, MiniPlaceholders                                                                                                                                                                                                             |
+**ServiceIO connects the plugins below with all plugins that use it.** Install one of them together with ServiceIO, and there is nothing else to set up.
+For example, a shop that uses ServiceIO can sell for the money of any economy listed here, without knowing that economy.
 
-- Every other economy, permission or chat plugin that supports Vault or VaultUnlocked works as well.
-- BentoBox includes its game modes, such as BSkyBlock and AcidIsland, and WorldGuard includes ProtectionStones.
-- Plugins can also bring support for ServiceIO [themselves](/docs/serviceio/api/providers).
+<Scorecard
+  names={["Listed below", "Has a Vault hook", "Everything else"]}
+  rows={[
+    {
+      title: "Does my economy, permission, protection, hologram or NPC plugin work?",
+      results: [
+        { verdict: "good", text: "Yes, natively" },
+        { verdict: "limited", text: "Yes, with what Vault offers" },
+        { verdict: "bad", text: "Only if it adds support itself" },
+      ],
+    },
+  ]}
+/>
 
-Is yours missing? [Ask for it](https://github.com/TheNextLvl-net/service-io/issues/new?template=plugin_support.yml).
+**Natively** means that ServiceIO uses the plugin directly instead of going through Vault. This offers more, and [does not freeze the server](/docs/serviceio/performance) while data loads.
+Vault only knows economies, banks, permissions and chat, so there are no such hooks for the other categories.
+
+Plugins that only **use** others, such as shops or chat plugins, are not listed. They work if they support Vault, VaultUnlocked or ServiceIO.
+
+## Natively Supported
+
+<PluginList
+  categories={[
+    {
+      title: "Economy",
+      icon: "economy",
+      description: "Shops, jobs and rewards can read and change balances",
+      plugins: [
+        "EssentialsX",
+        "ExcellentEconomy",
+        "EzEconomy",
+        "openeco",
+        "PlayerPoints",
+        "RedisEconomy",
+        "TheNewEconomy",
+        "TotalEconomy",
+        "zEssentials",
+      ],
+    },
+    {
+      title: "Banks",
+      icon: "banks",
+      description: "Plugins can use accounts that several players share",
+      plugins: [
+        "BankAccounts",
+        "EzEconomy",
+        "MultiBank",
+        "TheNewEconomy",
+      ],
+    },
+    {
+      title: "Permissions",
+      icon: "permissions",
+      description: "Plugins can use permissions, groups, prefixes and suffixes",
+      plugins: [
+        "LuckPerms",
+        "GroupManager",
+      ],
+    },
+    {
+      title: "Protection",
+      icon: "protection",
+      description: "Plugins respect your claims, plots and regions",
+      plugins: [
+        "WorldGuard",
+        "GriefPrevention",
+        "PlotSquared",
+        "Towny",
+        "RedProtect",
+        "SuperiorSkyblock2",
+        "Bolt",
+        "Skyllia",
+        "BentoBox",
+        "Residence",
+        "SimpleClaimSystem",
+        "LandClaimPlugin",
+        "Dominion",
+        "IridiumSkyblock",
+        "HuskClaims",
+        "HuskTowns",
+        "LWCX",
+        "Spawn protection of the server",
+      ],
+    },
+    {
+      title: "Block logs",
+      icon: "logs",
+      description: "Plugins can look up who changed a block",
+      plugins: [
+        "CoreProtect",
+        "Prism",
+        "Hawkeye",
+      ],
+    },
+    {
+      title: "Holograms",
+      icon: "holograms",
+      description: "Plugins can create and change holograms",
+      plugins: [
+        "DecentHolograms",
+        "FancyHolograms",
+        "GHolo",
+        "HologramLib",
+        "AdvancedDisplays",
+        "Illusion",
+      ],
+    },
+    {
+      title: "NPCs",
+      icon: "characters",
+      description: "Plugins can create and change NPCs",
+      plugins: [
+        "Citizens",
+        "FancyNpcs",
+        "NPC-Plugin",
+        "ZNPCsPlus",
+        "CustomNPCs",
+      ],
+    },
+    {
+      title: "Placeholders",
+      icon: "placeholders",
+      description: "A plugin defines its placeholders once, and they work in both",
+      plugins: [
+        "PlaceholderAPI",
+        "MiniPlaceholders",
+      ],
+    },
+  ]}
+/>
+
+BentoBox includes its game modes, such as BSkyBlock and AcidIsland, and WorldGuard includes ProtectionStones.
+
+## Is Yours Missing?
+
+- **You use the plugin:** [ask for it](https://github.com/TheNextLvl-net/service-io/issues/new?template=plugin_support.yml)
+- **You develop the plugin:** [add support for ServiceIO](/docs/serviceio/api/providers) yourself
