@@ -8,7 +8,7 @@ Most plugins find ServiceIO when they look for Vault. Some only accept a plugin 
 The compatibility mode makes ServiceIO use that name.
 
 <Callout type="warning" title="Only as a last resort">
-  In this mode, ServiceIO cannot support other plugins [natively](/docs/serviceio/plugins), see [below](#what-does-not-work).
+  Try your plugins without it first, most do not need it.
   Please also [report the plugin](https://github.com/TheNextLvl-net/service-io/issues/new?template=incompatible_plugin.yml) that needs it.
 </Callout>
 
@@ -46,10 +46,6 @@ Some plugins also check the version. You can choose which one ServiceIO claims t
 | A version, such as `2.21.1`   | That version                     |
 | `false`                       | The mode is disabled             |
 
-## What Does Not Work
+## What Changes
 
-The server only lets ServiceIO access other plugins under its own name. With another name:
-
-- Plugins are only supported through Vault and VaultUnlocked, or if they support ServiceIO themselves. The [native support](/docs/serviceio/plugins) for protection plugins, block logs, holograms and NPCs is not available
-- ServiceIO's placeholders are missing from PlaceholderAPI
-- The console shows a `NoClassDefFoundError` for the plugins that ServiceIO tried to support
+The plugin list, the console and `/version` show Vault instead of ServiceIO. Everything else works as usual, including the `/service` commands, the [supported plugins](/docs/serviceio/plugins) and the placeholders.
