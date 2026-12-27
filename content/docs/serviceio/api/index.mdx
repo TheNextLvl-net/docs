@@ -25,7 +25,7 @@ Services.find(HologramController.class).ifPresent(holograms ->
         player.sendMessage("Holograms are from " + holograms.getName()));
 ```
 
-`require` throws an exception if there is none, `find` returns an `Optional`.
+`require` throws an exception if there is none, `find` returns an `Optional`. If there are several, both return the one with the highest priority, and `all` returns every one of them.
 Look a service up when you need it instead of keeping it in a field, because plugins can be enabled and disabled while the server runs.
 
 ## Effects
