@@ -37,11 +37,12 @@ The entity can be `null` if nobody in particular does it, for example for a mach
 Most plugins can tell which areas are at a location, and whom they belong to:
 
 ```java
-for (var registration : Bukkit.getServicesManager().getRegistrations(ProtectionController.class)) {
-    registration.getProvider().getFeature(Areas.class).ifPresent(areas ->
-            areas.getAreas(location).forEach(area ->
-                    player.sendMessage(area.getId() + " belongs to " + area.getOwners())));
-}
+Services.find(ProtectionController.class)
+        .flatMap(controller -> controller.getFeature(Areas.class))
+        .ifPresent(areas -> areas.getAreas(location).forEach(area ->
+                player.sendMessage(area.getId() + " belongs to " + area.getOwners())));
 ```
+
+Unlike `Protection`, this only asks the plugin with the highest priority.
 
 Creating or changing areas is left to the plugins, since they are too different for a common API. Use [`unwrap`](/docs/serviceio/api#the-plugin-behind-it) if you support one in particular.
