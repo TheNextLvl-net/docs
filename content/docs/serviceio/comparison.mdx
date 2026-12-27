@@ -29,7 +29,7 @@ This page provides an objective comparison between **ServiceIO**, **Vault**, and
 
 | Feature                     | [ServiceIO](https://modrinth.com/project/MNPyHOe7) | [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked) | [Vault](https://github.com/MilkBowl/Vault) |
 |-----------------------------|----------------------------------------------------|-----------------------------------------------------------------|--------------------------------------------|
-| **Thread safety**           | ✅ Effects use the right thread                     | ⚠️ Optional, only economies                                     | ❌                                          |
+| **Thread safety**           | <Hint text="For every plugin that ServiceIO supports natively, it knows which thread that plugin needs and switches to it. Plugins that are only reached through their Vault hook are called on the thread you are on.">✅ Effects use the right thread</Hint>                     | ❌                                                               | ❌                                          |
 | **Null safety**             | ✅                                                  | ❌                                                               | ❌                                          |
 | **Method contracts**        | ✅                                                  | ❌                                                               | ❌                                          |
 | **Service Conversion**      | ✅                                                  | ❌                                                               | ❌                                          |

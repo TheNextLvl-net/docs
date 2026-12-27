@@ -35,14 +35,17 @@ icon: Gauge
       title: "Changing money from any thread",
       results: [
         { verdict: "bad", text: "Up to the economy" },
-        { verdict: "limited", text: "Needs AsyncEconomy" },
+        { verdict: "bad", text: "Up to the economy" },
         { verdict: "good", text: "Uses the right thread" },
       ],
     },
   ]}
 />
 
-In the last three situations, ServiceIO is only better for plugins that use its API. A plugin that asks through Vault waits like it always did, no matter what is installed.
+In the last three situations, ServiceIO is only better if both sides take part:
+
+- **The plugin that asks** uses ServiceIO's API. Through Vault, it waits like it always did
+- **The economy or permission plugin** is [supported natively](/docs/serviceio/plugins). If ServiceIO only reaches it through its Vault hook, it is called on the thread of the caller, as with Vault
 
 ## Loading Data
 
@@ -65,7 +68,7 @@ ServiceIO allocates more memory on the server thread for this: 65 KB, compared t
 
 Without ServiceIO, there are two ways to avoid the wait:
 
-- **`AsyncEconomy` of VaultUnlocked** is just as good, but economies have to support it. EssentialsX, for example, does not
+- **`AsyncEconomy` of VaultUnlocked** does not freeze the server either, but economies have to support it, and EssentialsX, for example, does not. It also does not promise that calls from several threads are safe
 - **Calling Vault from another thread** only works if the plugin behind it can handle that, and Vault cannot tell you
 
 ## Changing Money from Any Thread
