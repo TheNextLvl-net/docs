@@ -6,7 +6,7 @@ icon: Gauge
 
 Plugins check permissions and balances all the time, so whatever sits in between has to be fast.
 **Through Vault, a lookup takes as long with ServiceIO as with VaultUnlocked**, because the plugins talk to each other directly.
-Only when ServiceIO has to translate between two APIs does it add something: around 40 ns for a permission of LuckPerms and 60 ns for a balance of EssentialsX.
+Only when ServiceIO has to translate between two APIs does it add something: around 5 ns for a permission of LuckPerms or a balance of EssentialsX, and 120 ns for the question whether a player is in a group.
 
 <BarChart
   title="Time per lookup, shorter is better"
@@ -16,53 +16,53 @@ Only when ServiceIO has to translate between two APIs does it add something: aro
     {
       title: "Permission check, LuckPerms",
       bars: [
-        { label: "Vault API", value: 96, series: 0, detail: "144 bytes allocated" },
-        { label: "Vault API ", value: 95, series: 1, detail: "144 bytes allocated" },
-        { label: "ServiceIO API", value: 91, series: 1, detail: "Answered from memory with getCachedPermission" },
-        { label: "VaultUnlocked API, translated", value: 133, series: 1, detail: "64 bytes allocated, not available with VaultUnlocked" },
+        { label: "Vault API", value: 94, series: 0, detail: "Answered by LuckPerms directly" },
+        { label: "Vault API ", value: 93, series: 1, detail: "Answered by LuckPerms directly" },
+        { label: "ServiceIO API", value: 95, series: 1, detail: "Answered from memory with getCachedPermission" },
+        { label: "VaultUnlocked API, translated", value: 98, series: 1, detail: "Not available with VaultUnlocked" },
       ],
     },
     {
       title: "Balance, EssentialsX",
       bars: [
-        { label: "Vault API", value: 127, series: 0, detail: "176 bytes allocated" },
-        { label: "Vault API ", value: 116, series: 1, detail: "176 bytes allocated" },
+        { label: "Vault API", value: 128, series: 0, detail: "Answered by EssentialsX directly" },
+        { label: "Vault API ", value: 118, series: 1, detail: "Answered by EssentialsX directly" },
         { label: "ServiceIO API", value: 118, series: 1, detail: "Answered from memory with getCachedBalance" },
-        { label: "VaultUnlocked API, translated", value: 175, series: 1, detail: "384 bytes allocated, not available with VaultUnlocked" },
+        { label: "VaultUnlocked API, translated", value: 124, series: 1, detail: "Not available with VaultUnlocked" },
       ],
     },
   ]}
 />
 
 <Callout title="Reading the numbers">
-  A nanosecond is a billionth of a second. A tick has 50,000,000 of them, so 1,000 permission checks of 95 ns take 0.2% of a tick.
+  A nanosecond is a billionth of a second. A tick has 50,000,000 of them, so 1,000 permission checks of 93 ns take 0.2% of a tick.
   Differences of about 10% are noise: both balances through Vault run exactly the same code of EssentialsX.
 </Callout>
 
 ## In Detail
 
 LuckPerms and EssentialsX register themselves with Vault, but not with VaultUnlocked's newer API.
-With VaultUnlocked, plugins that use the newer API cannot reach them at all. ServiceIO translates for them.
+With VaultUnlocked, plugins that use the newer API cannot reach them at all. ServiceIO supports both natively and answers for them.
 
 | Request                                | VaultUnlocked, Vault API | ServiceIO, Vault API | ServiceIO, VaultUnlocked API | ServiceIO API |
 |----------------------------------------|--------------------------|----------------------|------------------------------|---------------|
-| **Permission check**, LuckPerms        | 96 ns                    | 95 ns                | 133 ns                       | 91 ns         |
-| **Is in group**, LuckPerms             | 118 ns                   | 117 ns               | 132 ns                       | –             |
-| **Balance**, EssentialsX               | 127 ns                   | 116 ns               | 175 ns                       | 118 ns        |
-| **Deposit and withdraw**, EssentialsX  | 55.4 µs                  | 54.7 µs              | 54.9 µs                      | –             |
+| **Permission check**, LuckPerms        | 94 ns                    | 93 ns                | 98 ns                        | 95 ns         |
+| **Is in group**, LuckPerms             | 115 ns                   | 113 ns               | 235 ns                       | –             |
+| **Balance**, EssentialsX               | 128 ns                   | 118 ns               | 124 ns                       | 118 ns        |
+| **Deposit and withdraw**, EssentialsX  | 55.5 µs                  | 56.0 µs              | 56.2 µs                      | –             |
 
 For comparison, Bukkit's own `Player#hasPermission` with LuckPerms takes 61 ns.
 
 ### The Cost of Translating
 
-To see only what ServiceIO adds, the same requests were made to an economy and a permission plugin that do nothing except return a constant:
+For plugins that only support Vault, ServiceIO turns the answers of Vault into those of VaultUnlocked. To see only what that adds, the same requests were made to an economy and a permission plugin that do nothing except return a constant:
 
 | Request                  | Directly | Translated by ServiceIO |
 |--------------------------|----------|-------------------------|
-| **Permission check**     | 2 ns     | 17 ns                   |
-| **Is in group**          | 2 ns     | 14 ns                   |
-| **Balance**              | 3 ns     | 70 ns                   |
-| **Deposit and withdraw** | 5 ns     | 585 ns                  |
+| **Permission check**     | 2 ns     | 18 ns                   |
+| **Is in group**          | 2 ns     | 20 ns                   |
+| **Balance**              | 3 ns     | 72 ns                   |
+| **Deposit and withdraw** | 5 ns     | 595 ns                  |
 
 Balances cost more than permissions, since they are converted from `double` to `BigDecimal`.
 Transactions also make sure that two of them cannot overwrite each other. In both cases, the economy itself takes far longer.
@@ -72,8 +72,8 @@ Transactions also make sure that two of them cannot overwrite each other. In bot
 | Request                                             | Time  |
 |-----------------------------------------------------|-------|
 | GriefPrevention alone                               | 32 ns |
-| The server's spawn protection alone                 | 26 ns |
-| `Protection.canDestroy`, which asks both of them    | 69 ns |
+| The server's spawn protection alone                 | 25 ns |
+| `Protection.canDestroy`, which asks both of them    | 70 ns |
 
 ## Why It Is Fast
 

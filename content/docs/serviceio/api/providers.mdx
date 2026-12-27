@@ -145,7 +145,11 @@ If several plugins provide the same thing, the one with the highest priority is 
 getServer().getServicesManager().register(EconomyController.class, new CoinsController(this), this, ServicePriority.Normal);
 ```
 
-If your plugin registers with Vault as well, annotate your controller with `@DoNotWrap`. Otherwise, it would be available through Vault twice.
+### Together with a Vault Hook
+
+ServiceIO only fills the gaps. If your plugin registers its own Vault hook, Vault plugins use that one, and your controller is only offered to VaultUnlocked. You do not have to do anything for it.
+
+If your controller should not be available through Vault and VaultUnlocked at all, annotate it with `@DoNotWrap`.
 
 ## Features
 
