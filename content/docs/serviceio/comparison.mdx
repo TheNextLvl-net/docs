@@ -25,6 +25,16 @@ This page provides an objective comparison between **ServiceIO**, **Vault**, and
 | **PlaceholderAPI**      | ✅                                                  | ✅                                                               | ❌                                          |
 | **MiniPlaceholders**    | ✅                                                  | ❌                                                               | ❌                                          |
 
+## Developer Experience
+
+| Feature                     | [ServiceIO](https://modrinth.com/project/MNPyHOe7) | [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked) | [Vault](https://github.com/MilkBowl/Vault) |
+|-----------------------------|----------------------------------------------------|-----------------------------------------------------------------|--------------------------------------------|
+| **Thread safety**           | ✅ Effects use the right thread                     | ⚠️ Optional, only economies                                     | ❌                                          |
+| **Null safety**             | ✅                                                  | ❌                                                               | ❌                                          |
+| **Method contracts**        | ✅                                                  | ❌                                                               | ❌                                          |
+| **Service Conversion**      | ✅                                                  | ❌                                                               | ❌                                          |
+| **Modern API**              | ✅                                                  | ⚠️ Extended Vault API                                           | ❌                                          |
+
 ## Service APIs
 
 What types of services each plugin provides.
@@ -54,15 +64,6 @@ What types of services each plugin provides.
 ## Performance
 
 As long as the data is in memory, all three are equally fast. If it has to be loaded, ServiceIO does not freeze the server, see the [measurements](/docs/serviceio/performance).
-
-## Developer Experience
-
-| Feature                     | [ServiceIO](https://modrinth.com/project/MNPyHOe7) | [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked) | [Vault](https://github.com/MilkBowl/Vault) |
-|-----------------------------|----------------------------------------------------|-----------------------------------------------------------------|--------------------------------------------|
-| **Null safety**             | ✅                                                  | ❌                                                               | ❌                                          |
-| **Method contracts**        | ✅                                                  | ❌                                                               | ❌                                          |
-| **Service Conversion**      | ✅                                                  | ❌                                                               | ❌                                          |
-| **Modern API**              | ✅                                                  | ⚠️ Extended Vault API                                           | ❌                                          |
 
 <Callout type="info" title="Legend">
   ✅ Supported — ❌ Not supported — ⚠️ Partial or conditional support
