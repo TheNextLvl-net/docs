@@ -4,7 +4,7 @@ description: Make your plugin available to everyone who uses ServiceIO or Vault
 icon: Plug
 ---
 
-If your plugin is an economy, a protection plugin or anything else ServiceIO has a controller for, implement it and register it with Bukkit.
+If your plugin is an economy, a protection plugin or anything else ServiceIO has a controller for, implement it and install it.
 An economy or a permission plugin then also works with everything that uses Vault or VaultUnlocked.
 
 ## An Economy
@@ -133,9 +133,10 @@ This example keeps everything in memory. If yours asks a database, use `Effect.a
 ## Registering It
 
 ```java
-getServer().getServicesManager().register(EconomyController.class, new CoinsController(this), this, ServicePriority.Normal);
+Services.install(new CoinsController(this), ServicePriority.Normal);
 ```
 
+ServiceIO finds out by itself which services your controller implements, and removes it when your plugin is disabled.
 If several plugins provide the same thing, the one with the highest priority is used.
 
 If your plugin registers with Vault as well, annotate your controller with `@DoNotWrap`. Otherwise, it would be available through Vault twice.
