@@ -27,7 +27,8 @@ interface PluginListProps {
 		icon: keyof typeof icons;
 		/** What other plugins can do with the plugins of this category */
 		description: string;
-		plugins: string[];
+		/** `url` is where to download the plugin */
+		plugins: { name: string; url?: string }[];
 	}[];
 }
 
@@ -56,13 +57,24 @@ export function PluginList({ categories }: PluginListProps) {
 						</div>
 						<ul className="flex flex-wrap content-start gap-1.5">
 							{category.plugins
-								.toSorted((a, b) => a.localeCompare(b, "en"))
+								.toSorted((a, b) => a.name.localeCompare(b.name, "en"))
 								.map((plugin) => (
 									<li
-										key={plugin}
-										className="border bg-fd-secondary px-2 py-1 text-fd-secondary-foreground text-sm"
+										key={plugin.name}
+										className="border bg-fd-secondary text-fd-secondary-foreground text-sm"
 									>
-										{plugin}
+										{plugin.url ? (
+											<a
+												href={plugin.url}
+												target="_blank"
+												rel="noreferrer noopener"
+												className="block px-2 py-1 transition-colors hover:bg-fd-accent hover:text-fd-primary"
+											>
+												{plugin.name}
+											</a>
+										) : (
+											<span className="block px-2 py-1">{plugin.name}</span>
+										)}
 									</li>
 								))}
 						</ul>
