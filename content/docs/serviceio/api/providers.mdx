@@ -139,6 +139,12 @@ Services.install(new CoinsController(this), ServicePriority.Normal);
 ServiceIO finds out by itself which services your controller implements, and removes it when your plugin is disabled.
 If several plugins provide the same thing, the one with the highest priority is used.
 
+`Services.install` is only a shortcut for Bukkit's `ServicesManager`. It makes no difference if you register your controller there yourself:
+
+```java
+getServer().getServicesManager().register(EconomyController.class, new CoinsController(this), this, ServicePriority.Normal);
+```
+
 If your plugin registers with Vault as well, annotate your controller with `@DoNotWrap`. Otherwise, it would be available through Vault twice.
 
 ## Features
