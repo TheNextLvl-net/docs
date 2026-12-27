@@ -49,11 +49,11 @@ What types of services each plugin provides.
 | **Per-World Balances**     | ❌ Removed in version 3                             | ✅                                                               | ✅                                          |
 | **Offline Player Support** | ✅                                                  | ✅                                                               | ✅                                          |
 | **BigDecimal Support**     | ✅                                                  | ✅                                                               | ❌                                          |
-| **Async Data Loading**     | ✅                                                  | ❌                                                               | ❌                                          |
+| **Async Data Loading**     | ✅                                                  | ⚠️ Optional, only economies                                     | ❌                                          |
 
 ## Performance
 
-Through Vault, ServiceIO and VaultUnlocked take the same time, see the [measurements](/docs/serviceio/performance).
+As long as the data is in memory, all three are equally fast. If it has to be loaded, ServiceIO does not freeze the server, see the [measurements](/docs/serviceio/performance).
 
 ## Developer Experience
 

@@ -23,6 +23,7 @@ interface BarChartProps {
 const colors = [
 	"bg-[#257de0] dark:bg-[#338ced]",
 	"bg-[#f47230] dark:bg-[#e76624]",
+	"bg-[#00b894] dark:bg-[#00a888]",
 ];
 
 /**
@@ -57,7 +58,7 @@ export function BarChart({ title, unit, series, groups }: BarChartProps) {
 								<span className="text-fd-muted-foreground">{bar.label}</span>
 								<span className="flex items-center gap-2 pr-16">
 									<span
-										className={`h-3.5 shrink-0 ${colors[bar.series]}`}
+										className={`h-3.5 min-w-0.5 shrink-0 ${colors[bar.series]}`}
 										style={{ width: `${(bar.value / max) * 100}%` }}
 									/>
 									<span className="whitespace-nowrap tabular-nums">
