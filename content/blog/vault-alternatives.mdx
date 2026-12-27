@@ -1,0 +1,151 @@
+---
+title: The "Vault alternatives" situation and struggle
+description: Vault is unmaintained, VaultUnlocked needs every plugin to adopt it. Why Vault forks hardly stand a chance, and why ServiceIO does not have that problem.
+author: NonSwag
+category: other
+date: 01-01-2027
+keywords:
+  [
+    "Vault",
+    "Vault alternative",
+    "Vault replacement",
+    "Vault2",
+    "VaultUnlocked",
+    "VaultUnlocked alternative",
+    "Vault vs VaultUnlocked",
+    "Vault Folia",
+    "Treasury",
+    "Treasury Alternative",
+    "Vault vs Treasury",
+    "ServiceIO",
+    "Minecraft economy API",
+    "Paper plugin development"
+  ]
+---
+
+Almost every Minecraft server has had [Vault](https://github.com/MilkBowl/Vault) installed for ages now.
+Basically every developer knows and supports it because it is the de facto standard.
+
+## What is wrong with Vault?
+
+As a software, it stopped in time:
+
+- **It is unmaintained.** The last release is from July 2020, the last commit from August 2022
+- **It does not support Folia**
+- **It has one currency.** If your server has coins and gems, Vault only knows one of them
+- **It is not async.** If an economy or permission provider has to ask its database, the server waits for the answer
+- **It is not thread safe.** Nothing tells you from which thread you may call it. If you guess wrong, [money can get lost](/docs/serviceio/performance)
+- **It is no fun to use.** Money is a `double`, an unsupported method throws or returns nothing useful, and a denied permission looks the same as one that was never set
+
+Then there are some smaller issues like:
+
+- **No maven repository.** VaultAPI can only be retrieved from JitPack which is not reliable
+- **No method contracts/null safety.** Implementations and callers can disagree on in-/output because everyone has different expectations
+
+It also promises more than it is needed for. Vault is good at economy and chat, meaning prefixes and suffixes.
+For checking permissions there is hardly a reason to use it, since Bukkit has an API for that which every plugin supports without dependency: `CommandSender#hasPermission`.
+What is left for Vault are groups and players who are offline.
+
+There have been a many attempts to replace it, and the best known today is [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked).
+I don't think that this is the right path, and it has little to do with the quality of the code.
+
+## Why is VaultUnlocked not the solution?
+
+VaultUnlocked fixes real problems. It is maintained, runs on Folia, has support for multiple currencies, and its newer interfaces have async methods. 
+As a drop-in replacement for Vault, it works.
+
+The catch is that everything new about it is a new API, and an API is only worth something if every side uses it:
+
+1. Every economy, chat and permission plugin has to **offer** it
+2. Every shop, job, chat or claim plugin has to **ask** for it
+
+If only one of them does, nothing happens. LuckPerms and EssentialsX, for example, register themselves for Vault.
+A plugin that asks for the new permissions of VaultUnlocked finds nothing on a server with LuckPerms.
+So you have to support Vault as well, and once you do, why bother with the other one?
+
+That is a chicken-and-egg problem: **no support means no users, and no users means no support.**
+
+VaultUnlocked does have users, and some plugins do support it.
+However, every integration still requires an individual decision by the plugin author.
+Someone has to implement the new API on the provider side and on the consumer side, one plugin at a time.
+Even when adoption happens independently of visible community requests, it doesn't remove the chicken-and-egg problem:
+without broad support on both sides, users still have to check which plugins work together.
+
+## Why does this affect every Vault fork?
+
+Any fork or alternative with an API of its own starts at zero, against a plugin that has had more than ten years to be supported by everything.
+Being better is not enough. "Your users have to install something else, and it won't work with most of their plugins yet" is obviously a hard sell.
+
+A fork without an API of its own does not have this problem, but then it is still Vault, with the same old issues.
+
+And if several forks offer a new API, we will end here some point:
+
+[![xkcd 927, Standards: there are 14 competing standards, someone develops one universal standard to cover them all, and soon there are 15 competing standards](/images/xkcd-standards.png)](https://xkcd.com/927/)
+
+_[xkcd 927: Standards](https://xkcd.com/927/) by Randall Munroe, [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/)_
+
+## Isn't ServiceIO just number 15?
+
+It would be, if it needed anyone to adopt it… Let me explain.
+
+[ServiceIO](/docs/serviceio) speaks the existing APIs and translates between them. You put it on your server instead of Vault, and your plugins do not notice.
+
+**It does not matter which of the three a plugin registers through.** Plugins that ask through Vault, VaultUnlocked or ServiceIO all find it.
+VaultUnlocked itself does not do that: if a plugin only registers through its new API, plugins that ask Vault do not see it.
+
+That removes both the chicken and egg at once:
+
+- **If you run a server,** you can use it today, even if none of your plugins explicitly support it
+- **If your plugin asks for a service,** you reach all of them, including those that only know Vault
+- **If your plugin offers a service,** you implement it once, and plugins that use Vault find you as well
+
+Nobody has to go first. Developers can support it if they like it, and it still works if they don't.
+
+## What do developers get out of it?
+
+Everything on the list above is solved in one go: several currencies, exact amounts, Folia,
+loading without freezing the server, and the right thread for every natively supported plugin.
+
+My favorite part about ServiceIO are [features](/docs/serviceio/api#features).
+Every plugin of a category supports the same core, and everything beyond that is something you look up:
+
+```java
+controller.getFeature(AccountCreation.class)
+        .ifPresent(creation -> creation.createAccount(player).fork());
+```
+
+You get one shared API for all plugins, and still reach what only some of them can do, instead of calling a method and hoping that it does not fail.
+This concept allows more scoped features to be standardized as well.
+
+### More standardized categories
+
+ServiceIO doesn't stop at permissions, economy, or chat. It also standardizes:
+
+- **Hologram plugins:** DecentHolograms, FancyHolograms, …
+- **NPC plugins:** Citizens, FancyNPCs, …
+- **Placeholder plugins:** MiniPlaceholders and PlaceholderAPI
+- **Protection plugins:** WorldGuard, RedProtect, PlotSquared… 
+- **Block loggers:** CoreProtect, Hawkeye, and Prism
+
+In total ServiceIO [supports over 40 plugins natively](/docs/serviceio/plugins), without their authors having to do anything.
+
+## What is the catch?
+
+- **There is more to learn.** Vault is a handful of methods that return a value. With ServiceIO you have to understand [effects](/docs/serviceio/api/effects)
+- **It needs a modern server.** ServiceIO 3 runs on Paper and Folia 1.21.4 or newer. For anything older, use Vault or VaultUnlocked
+- **It cannot do magic.** A plugin that talks to another one through Vault still gets one currency and still waits for the answer. The advantages come with ServiceIO's own API
+
+There is a [full comparison](/docs/serviceio/comparison), including where ServiceIO is not faster.
+
+## Why I made it
+
+I did not want to invent a standard, and I don't want to force one onto anyone.
+I was tired of supporting plugin after plugin that all do the same thing.
+Not even economies, since Vault covers those, but everything else: every hologram plugin, every NPC plugin, every protection plugin, each with its own hook that breaks with the next update.
+
+In the end, it is the user who counts. Someone who runs a server should be able to pick the plugins they like and expect them to work together, so a plugin should support as many others as possible.
+But having every developer write the same hooks over and over again is pointless and annoying for everyone.
+
+Developers should spend their time on making their plugins better, not on making them compatible. That should not be a problem in the first place.
+
+[Try ServiceIO](https://modrinth.com/project/MNPyHOe7) on your server, or have a look at the [API](/docs/serviceio/api).
