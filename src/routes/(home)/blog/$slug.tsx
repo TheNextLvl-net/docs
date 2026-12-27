@@ -14,6 +14,53 @@ export const Route = createFileRoute("/(home)/blog/$slug")({
 		await blogClient.get(data.path)?.preload();
 		return data;
 	},
+	head: ({ loaderData }) => {
+		if (!loaderData) return {};
+
+		return {
+			meta: [
+				{
+					title: loaderData.title,
+				},
+				{
+					name: "description",
+					content: loaderData.description,
+				},
+				{
+					name: "keywords",
+					content: loaderData.keywords?.join(", "),
+				},
+				{
+					property: "og:type",
+					content: "article",
+				},
+				{
+					property: "og:title",
+					content: loaderData.title,
+				},
+				{
+					property: "og:description",
+					content: loaderData.description,
+				},
+				{
+					property: "article:published_time",
+					content: loaderData.lastModified,
+				},
+				{
+					name: "twitter:card",
+					content: "summary",
+				},
+				{
+					name: "twitter:title",
+					content: loaderData.title,
+				},
+				{
+					name: "twitter:description",
+					content: loaderData.description,
+				},
+			],
+		};
+	},
 });
 
 const serverLoader = createServerFn({
@@ -35,6 +82,7 @@ const serverLoader = createServerFn({
 			title: page.data.title,
 			description: page.data.description,
 			author: page.data.author,
+			keywords: page.data.keywords,
 			lastModified:
 				creationDate?.toISOString() ??
 				creationDate?.toISOString() ??

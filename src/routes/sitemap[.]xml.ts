@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { source } from "@/lib/source";
+import { blog, source } from "@/lib/source";
 
 async function getSitemap() {
 	const baseUrl = import.meta.env.VITE_PUBLIC_BASE_URL;
@@ -13,6 +13,7 @@ async function getSitemap() {
 	}> = [
 		{ loc: url("/"), changefreq: "monthly", priority: "1.0" },
 		{ loc: url("/docs"), changefreq: "monthly", priority: "0.8" },
+		{ loc: url("/blog"), changefreq: "weekly", priority: "0.5" },
 	];
 
 	const docPages = source.getPages().map((page) => ({
@@ -21,7 +22,14 @@ async function getSitemap() {
 		priority: "0.5",
 	}));
 
-	const allPages = [...staticPages, ...docPages];
+	const blogPages = blog.getPages().map((page) => ({
+		loc: url(page.url),
+		lastmod: page.data.date?.toISOString(),
+		changefreq: "monthly",
+		priority: "0.5",
+	}));
+
+	const allPages = [...staticPages, ...docPages, ...blogPages];
 
 	const urlEntries = allPages
 		.map((page) => {
