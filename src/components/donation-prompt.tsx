@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { donateUrl } from "@/lib/layout.shared";
 
 const STORAGE_KEY = "donation-prompt-shown";
-const INTERVAL = 24 * 60 * 60 * 1000;
+const INTERVAL = 12 * 60 * 60 * 1000;
 /** Lets visitors find what they came for before asking them */
 const DELAY = 20_000;
 
@@ -21,7 +21,7 @@ function claimPrompt(): boolean {
 	}
 }
 
-/** Asks for a donation, at most once every 24 hours. */
+/** Asks for a donation, at most once every 12 hours. */
 export function DonationPrompt() {
 	const [open, setOpen] = useState(false);
 	const posthog = usePostHog();
