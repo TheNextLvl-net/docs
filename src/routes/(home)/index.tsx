@@ -124,8 +124,8 @@ function Hero() {
 				<h1 className="text-balance font-extrabold text-4xl leading-tight tracking-tight md:text-6xl">
 					Let’s get your server to the next level
 				</h1>
-				<p className="mt-5 text-fd-muted-foreground text-lg md:text-xl">
-					Guides to our Minecraft plugins and APIs.
+				<p className="mt-5 text-balance text-fd-muted-foreground text-lg md:text-xl">
+					Minecraft plugins made with love, built for scale and modern servers.
 				</p>
 				<div className="mt-8 flex flex-wrap gap-3">
 					<button
