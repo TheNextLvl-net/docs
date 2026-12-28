@@ -1,8 +1,8 @@
 import { SiDiscord } from "@icons-pack/react-simple-icons";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { HomeLayout } from "fumadocs-ui/layouts/home";
-import { RssIcon } from "lucide-react";
-import { baseOptions } from "@/lib/layout.shared";
+import { HandHeart, RssIcon } from "lucide-react";
+import { baseOptions, donateUrl } from "@/lib/layout.shared";
 
 export const Route = createFileRoute("/(home)")({
 	component: RouteComponent,
@@ -13,6 +13,14 @@ function RouteComponent() {
 		<HomeLayout
 			{...baseOptions}
 			links={[
+				{
+					type: "icon",
+					label: "Donate",
+					icon: <HandHeart />,
+					text: "Donate",
+					url: donateUrl,
+					external: true,
+				},
 				{
 					type: "icon",
 					icon: <RssIcon />,

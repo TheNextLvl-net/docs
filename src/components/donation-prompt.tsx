@@ -1,0 +1,88 @@
+import { HandHeart, X } from "lucide-react";
+import { usePostHog } from "posthog-js/react";
+import { useEffect, useState } from "react";
+import { donateUrl } from "@/lib/layout.shared";
+
+const STORAGE_KEY = "donation-prompt-shown";
+const INTERVAL = 24 * 60 * 60 * 1000;
+/** Lets visitors find what they came for before asking them */
+const DELAY = 20_000;
+
+/** Returns whether the prompt is due, and if so remembers that it was shown. */
+function claimPrompt(): boolean {
+	try {
+		const last = Number(localStorage.getItem(STORAGE_KEY));
+		if (Date.now() - last < INTERVAL) return false;
+		localStorage.setItem(STORAGE_KEY, String(Date.now()));
+		return true;
+	} catch {
+		// Without storage the prompt would come back on every visit
+		return false;
+	}
+}
+
+/** Asks for a donation, at most once every 24 hours. */
+export function DonationPrompt() {
+	const [open, setOpen] = useState(false);
+	const posthog = usePostHog();
+
+	useEffect(() => {
+		const timeout = setTimeout(() => setOpen(claimPrompt()), DELAY);
+		return () => clearTimeout(timeout);
+	}, []);
+
+	if (!open) return null;
+
+	function answer(donate: boolean) {
+		posthog?.capture("donation_prompt_answered", { donate });
+		setOpen(false);
+	}
+
+	return (
+		<aside
+			aria-labelledby="donation-prompt"
+			className="fixed inset-x-4 bottom-4 z-40 border-2 bg-fd-popover p-5 text-fd-popover-foreground shadow-lg motion-safe:animate-fd-fade-in sm:left-auto sm:w-96"
+		>
+			<button
+				type="button"
+				aria-label="Close"
+				onClick={() => answer(false)}
+				className="absolute top-3 right-3 cursor-pointer p-1 text-fd-muted-foreground transition-colors hover:text-fd-foreground"
+			>
+				<X aria-hidden="true" className="size-4" />
+			</button>
+			<h2
+				id="donation-prompt"
+				className="flex items-center gap-2.5 pe-8 font-bold text-lg"
+			>
+				<HandHeart
+					aria-hidden="true"
+					className="size-6 shrink-0 text-fd-primary"
+				/>
+				Do you like my plugins?
+			</h2>
+			<p className="mt-2 text-fd-muted-foreground">
+				They are free and open source. If they help your server, please consider
+				a donation to support my work.
+			</p>
+			<div className="mt-4 flex flex-wrap gap-2 font-semibold text-sm">
+				<a
+					href={donateUrl}
+					target="_blank"
+					rel="noreferrer noopener"
+					onClick={() => answer(true)}
+					className="bg-fd-primary px-4 py-2.5 text-fd-primary-foreground transition-opacity hover:opacity-90"
+				>
+					Donate
+				</a>
+				<button
+					type="button"
+					onClick={() => answer(false)}
+					className="cursor-pointer border-2 px-4 py-2 transition-colors hover:bg-fd-accent"
+				>
+					Maybe later
+				</button>
+			</div>
+		</aside>
+	);
+}

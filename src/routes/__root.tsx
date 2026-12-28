@@ -16,6 +16,7 @@ import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { PostHogErrorBoundary, PostHogProvider } from "posthog-js/react";
 import type { ReactNode } from "react";
 import { BlogBanner } from "@/components/blog-banner";
+import { DonationPrompt } from "@/components/donation-prompt";
 import { NotFound } from "@/components/not-found";
 import SearchDialog from "@/components/search";
 import { getNewBlogPost } from "@/lib/blog";
@@ -63,6 +64,7 @@ function RootComponent() {
 		<RootDocument>
 			{newPost && <BlogBanner post={newPost} />}
 			<Outlet />
+			<DonationPrompt />
 		</RootDocument>
 	);
 }
