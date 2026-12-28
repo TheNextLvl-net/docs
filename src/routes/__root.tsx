@@ -21,6 +21,13 @@ import SearchDialog from "@/components/search";
 import { getNewBlogPost } from "@/lib/blog";
 import globalCss from "./../global.css?url";
 
+/** Loads Microsoft Clarity, copied from the setup page of the project */
+const CLARITY_SCRIPT = `(function(c,l,a,r,i,t,y){
+	c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+	t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+	y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+})(window, document, "clarity", "script", "10077z6iimj");`;
+
 export const Route = createRootRoute({
 	head: () => ({
 		meta: [
@@ -49,6 +56,7 @@ export const Route = createRootRoute({
 			{ rel: "icon", href: "/android-chrome-512x512.png", sizes: "512x512" },
 			{ rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
 		],
+		scripts: [{ children: CLARITY_SCRIPT }],
 	}),
 	loader: () => getNewBlogPost(),
 	staleTime: 10 * 60_000,
