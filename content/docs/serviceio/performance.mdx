@@ -57,14 +57,14 @@ Vault returns its answer directly, so the server has to wait for it. ServiceIO r
   rows={[
     { label: "Vault", frozen: 105.4, done: 105.4 },
     { label: "VaultUnlocked", frozen: 105.5, done: 105.5 },
-    { label: "ServiceIO", frozen: 0.4, done: 50 },
+    { label: "ServiceIO", frozen: 0.3, done: 50 },
     { label: "VaultUnlocked, AsyncEconomy", frozen: 0.3, done: 50 },
     { label: "Vault, from another thread", frozen: 0.2, done: 41 },
   ]}
 />
 
 A tick takes 50 ms, so Vault makes the server skip two of them. The economy in this test is simulated: it does nothing but wait, like one that asks a database.
-ServiceIO allocates more memory on the server thread for this: 65 KB, compared to 7 KB with Vault.
+ServiceIO allocates more memory on the server thread for this: 48 KB, compared to 7 KB with Vault.
 
 Without ServiceIO, there are two ways to avoid the wait:
 
@@ -91,7 +91,7 @@ ServiceIO knows which thread EssentialsX needs and changes the balance there.
 If the data is in memory, a permission check of LuckPerms takes about 90 ns with Vault, VaultUnlocked and ServiceIO. With ServiceIO's API, you can choose:
 
 - **Cached** methods, such as `getCachedPermission`, are as fast as Vault. Use them for players who are online
-- **Effects** also work if the data has to be loaded first. Awaiting one takes about 130 ns longer, so 1,000 permission checks take 0.4% of a tick instead of 0.2%
+- **Effects** also work if the data has to be loaded first. Awaiting one takes about 100 ns longer, so 1,000 permission checks take 0.4% of a tick instead of 0.2%
 
 ## How It Was Measured
 
