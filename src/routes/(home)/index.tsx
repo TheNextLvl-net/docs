@@ -125,8 +125,7 @@ function Hero() {
 					Let’s get your server to the next level
 				</h1>
 				<p className="mt-5 text-fd-muted-foreground text-lg md:text-xl">
-					Friendly guides, every command and the full API of our Minecraft
-					plugins. New here? Pick a plugin below and start with its overview.
+					Guides to our Minecraft plugins and APIs.
 				</p>
 				<div className="mt-8 flex flex-wrap gap-3">
 					<button
