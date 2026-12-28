@@ -30,3 +30,21 @@ export const getBlogPosts = createServerFn({
 		};
 	});
 });
+
+const NEW_FOR = 7 * 24 * 60 * 60 * 1000;
+
+/** Returns the latest blog post if it was released within the last 7 days. */
+export const getNewBlogPost = createServerFn({ method: "GET" }).handler(() => {
+	const now = Date.now();
+	const [latest] = blog
+		.getPages()
+		.map((post) => ({
+			slug: post.slugs.join("-"),
+			url: post.url,
+			title: post.data.title,
+			released: post.data.date.getTime(),
+		}))
+		.filter(({ released }) => released <= now && now - released < NEW_FOR)
+		.sort((a, b) => b.released - a.released);
+	return latest ?? null;
+});
