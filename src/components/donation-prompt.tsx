@@ -1,5 +1,4 @@
 import { HandHeart, X } from "lucide-react";
-import { usePostHog } from "posthog-js/react";
 import { useEffect, useState } from "react";
 import { donateUrl } from "@/lib/layout.shared";
 
@@ -24,7 +23,6 @@ function claimPrompt(): boolean {
 /** Asks for a donation, at most once every 12 hours. */
 export function DonationPrompt() {
 	const [open, setOpen] = useState(false);
-	const posthog = usePostHog();
 
 	useEffect(() => {
 		const timeout = setTimeout(() => setOpen(claimPrompt()), DELAY);
@@ -33,10 +31,7 @@ export function DonationPrompt() {
 
 	if (!open) return null;
 
-	function answer(donate: boolean) {
-		posthog?.capture("donation_prompt_answered", { donate });
-		setOpen(false);
-	}
+	const close = () => setOpen(false);
 
 	return (
 		<aside
@@ -46,7 +41,7 @@ export function DonationPrompt() {
 			<button
 				type="button"
 				aria-label="Close"
-				onClick={() => answer(false)}
+				onClick={close}
 				className="absolute top-3 right-3 cursor-pointer p-1 text-fd-muted-foreground transition-colors hover:text-fd-foreground"
 			>
 				<X aria-hidden="true" className="size-4" />
@@ -70,14 +65,14 @@ export function DonationPrompt() {
 					href={donateUrl}
 					target="_blank"
 					rel="noreferrer noopener"
-					onClick={() => answer(true)}
+					onClick={close}
 					className="bg-fd-primary px-4 py-2.5 text-fd-primary-foreground transition-opacity hover:opacity-90"
 				>
 					Donate
 				</a>
 				<button
 					type="button"
-					onClick={() => answer(false)}
+					onClick={close}
 					className="cursor-pointer border-2 px-4 py-2 transition-colors hover:bg-fd-accent"
 				>
 					Maybe later

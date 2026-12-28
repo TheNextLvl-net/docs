@@ -13,7 +13,6 @@ import {
 	type SearchItemType,
 	type SharedProps,
 } from "fumadocs-ui/components/dialog/search";
-import { usePostHog } from "posthog-js/react";
 import { useEffect } from "react";
 import { getProject } from "@/lib/projects";
 
@@ -29,7 +28,6 @@ export default function DocsSearchDialog(props: SharedProps) {
 		},
 	});
 	const search = useFetchSearch({ api: "/api/search", tag: project });
-	const posthog = usePostHog();
 	const track = useTrack();
 	const { data, isLoading } = search;
 
@@ -48,10 +46,6 @@ export default function DocsSearchDialog(props: SharedProps) {
 			query: search.search.trim(),
 			url: item.url,
 			type: item.type,
-		});
-		posthog?.capture("search_result_selected", {
-			result_type: item.type,
-			result_count: data?.items.length ?? 0,
 		});
 	}
 

@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BookOpen, Code, File, FileText, RotateCcw } from "lucide-react";
-import { usePostHog } from "posthog-js/react";
 import { useState } from "react";
 import { getBlogPosts } from "@/lib/blog";
 
@@ -20,7 +19,6 @@ const categoryIcons: Record<string, React.ReactNode> = {
 
 function RouteComponent() {
 	const posts = Route.useLoaderData();
-	const posthog = usePostHog();
 	const [selectedCategory, setSelectedCategory] = useState("All Posts");
 
 	const categories = [
@@ -55,7 +53,6 @@ function RouteComponent() {
 						aria-pressed={selectedCategory === category}
 						onClick={() => {
 							setSelectedCategory(category);
-							posthog?.capture("blog_category_filtered", { category });
 						}}
 						className="flex cursor-pointer items-center gap-2 border-2 bg-fd-card px-3 py-1.5 font-medium text-fd-muted-foreground capitalize transition-colors hover:text-fd-foreground aria-pressed:border-fd-primary aria-pressed:bg-fd-primary aria-pressed:text-fd-primary-foreground"
 					>

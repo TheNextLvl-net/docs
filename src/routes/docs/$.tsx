@@ -12,7 +12,6 @@ import {
 } from "fumadocs-ui/layouts/docs/page";
 import type { GetLayoutTabsOptions } from "fumadocs-ui/layouts/shared";
 import defaultMdxComponents from "fumadocs-ui/mdx";
-import { usePostHog } from "posthog-js/react";
 import { type CSSProperties, use } from "react";
 import { FreezeTimeline, LossGrid, Scorecard } from "@/components/mdx/charts";
 import { Hint } from "@/components/mdx/hint";
@@ -106,7 +105,6 @@ const serverLoader = createServerFn({
 
 function DocsContent({ path }: { path: string }) {
 	const data = Route.useLoaderData();
-	const posthog = usePostHog();
 	const page = docsClient.getPage(path);
 	if (!page) throw notFound();
 
@@ -152,7 +150,6 @@ function DocsContent({ path }: { path: string }) {
 				rel="noreferrer noopener"
 				target="_blank"
 				className="mb-6 flex w-fit items-center gap-2 border-2 bg-fd-card px-3 py-2 font-medium text-fd-secondary-foreground text-sm transition-colors hover:text-fd-accent-foreground hover:bg-fd-accent"
-				onClick={() => posthog?.capture("documentation_edit_requested")}
 			>
 				<SiGithub className="size-4" /> Edit on GitHub
 			</a>

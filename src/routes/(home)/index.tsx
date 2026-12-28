@@ -2,7 +2,6 @@ import { SiDiscord, SiGithub } from "@icons-pack/react-simple-icons";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { Newspaper, Search } from "lucide-react";
-import { usePostHog } from "posthog-js/react";
 import type { ReactNode } from "react";
 import { ComingSoonCard, ProjectCard } from "@/components/project-card";
 import { getProjectStats, type Metric } from "@/lib/project-stats";
@@ -41,7 +40,6 @@ export const Route = createFileRoute("/(home)/")({
 function RouteComponent() {
 	const { sort } = Route.useSearch();
 	const stats = Route.useLoaderData();
-	const posthog = usePostHog();
 
 	// The loader returns the most clicked project first, which also breaks ties
 	const sorted = sort
@@ -71,11 +69,6 @@ function RouteComponent() {
 								replace
 								resetScroll={false}
 								activeOptions={{ exact: true }}
-								onClick={() =>
-									posthog?.capture("projects_ordered", {
-										order: metric ?? "clicks",
-									})
-								}
 								className="border-2 bg-fd-card px-3 py-1.5 font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground aria-[current=page]:border-fd-primary aria-[current=page]:bg-fd-primary aria-[current=page]:text-fd-primary-foreground"
 							>
 								{metric ? orders[metric] : "Most clicked"}
@@ -94,12 +87,6 @@ function RouteComponent() {
 									project={project}
 									stats={entry}
 									metric={sort}
-									onClick={() =>
-										posthog?.capture("project_clicked", {
-											project: entry.slug,
-											order: sort ?? "clicks",
-										})
-									}
 								/>
 							)
 						);

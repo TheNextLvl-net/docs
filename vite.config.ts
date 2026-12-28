@@ -1,7 +1,6 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sourcemapsPlugin from "@faststats/sourcemap-uploader-plugin/vite";
-import posthog from "@posthog/rollup-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
@@ -31,19 +30,6 @@ const createConfig = () => ({
 			deleteAfterUpload: true,
 			apiKey: process.env.FASTSTATS_UPLOAD_TOKEN,
 			enabled: process.env.GITHUB_REF_NAME === "main",
-		}),
-		posthog({
-			personalApiKey: process.env.POSTHOG_API_KEY ?? "",
-			projectId: process.env.POSTHOG_PROJECT_ID ?? "",
-			host: process.env.POSTHOG_HOST,
-			sourcemaps: {
-				enabled: Boolean(
-					process.env.POSTHOG_API_KEY && process.env.POSTHOG_PROJECT_ID,
-				),
-				releaseName: process.env.POSTHOG_RELEASE_NAME,
-				releaseVersion: process.env.POSTHOG_RELEASE_VERSION,
-				deleteAfterUpload: true,
-			},
 		}),
 		nitro({
 			exportConditions: ["!unwasm"],

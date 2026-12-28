@@ -13,7 +13,6 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
-import { PostHogErrorBoundary, PostHogProvider } from "posthog-js/react";
 import type { ReactNode } from "react";
 import { BlogBanner } from "@/components/blog-banner";
 import { DonationPrompt } from "@/components/donation-prompt";
@@ -69,38 +68,6 @@ function RootComponent() {
 	);
 }
 
-function PostHogRootProvider({ children }: Readonly<{ children: ReactNode }>) {
-	const apiKey = import.meta.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN;
-	const apiHost = import.meta.env.VITE_PUBLIC_POSTHOG_HOST;
-
-	if (!apiKey || !apiHost) {
-		if (typeof window !== "undefined" && import.meta.env.DEV) {
-			const missingVariable = apiKey
-				? "VITE_PUBLIC_POSTHOG_HOST"
-				: "VITE_PUBLIC_POSTHOG_PROJECT_TOKEN";
-			throw new Error(
-				`${missingVariable} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missingVariable} is configured`,
-			);
-		}
-
-		return children;
-	}
-
-	return (
-		<PostHogProvider
-			apiKey={apiKey}
-			options={{
-				api_host: apiHost,
-				defaults: "2025-05-24",
-				capture_exceptions: true,
-				debug: import.meta.env.DEV,
-			}}
-		>
-			<PostHogErrorBoundary>{children}</PostHogErrorBoundary>
-		</PostHogProvider>
-	);
-}
-
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
 	return (
 		<html lang="en">
@@ -128,9 +95,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
 				></script>
 			</head>
 			<body>
-				<PostHogRootProvider>
-					<RootProvider search={{ SearchDialog }}>{children}</RootProvider>
-				</PostHogRootProvider>
+				<RootProvider search={{ SearchDialog }}>{children}</RootProvider>
 				<Scripts />
 			</body>
 		</html>

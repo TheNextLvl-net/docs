@@ -57,15 +57,9 @@ interface ProjectCardProps {
 	stats: ProjectStats;
 	/** The number the projects are ordered by */
 	metric?: Metric;
-	onClick?: () => void;
 }
 
-export function ProjectCard({
-	project,
-	stats,
-	metric,
-	onClick,
-}: ProjectCardProps) {
+export function ProjectCard({ project, stats, metric }: ProjectCardProps) {
 	const { stars, likes, followers } = stats;
 	const love =
 		stars === null && likes === null && followers === null
@@ -77,7 +71,6 @@ export function ProjectCard({
 		<Link
 			to="/docs/$"
 			params={{ _splat: project.slug }}
-			onClick={onClick}
 			style={{ "--project-color": project.color } as CSSProperties}
 			className="group flex flex-col border-2 bg-fd-card p-5 text-fd-card-foreground transition-[border-color,translate] duration-150 hover:border-(--project-color) motion-safe:hover:-translate-y-1"
 		>
