@@ -29,6 +29,8 @@ export interface Project {
 	modrinth?: string;
 	/** Project name on Hangar */
 	hangar?: string;
+	/** Not released yet, shown grayed out after all other projects */
+	comingSoon?: boolean;
 }
 
 /** Ordered by clicks, which is the order used when the live click counts are unavailable. */
@@ -172,6 +174,7 @@ export const projects: Project[] = [
 		icon: Video,
 		color: "#22c55e",
 		github: "cinematics",
+		comingSoon: true,
 	},
 ];
 

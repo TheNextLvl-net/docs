@@ -4,9 +4,9 @@ import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { Newspaper, Search } from "lucide-react";
 import { usePostHog } from "posthog-js/react";
 import type { ReactNode } from "react";
-import { ProjectCard } from "@/components/project-card";
+import { ComingSoonCard, ProjectCard } from "@/components/project-card";
 import { getProjectStats, type Metric } from "@/lib/project-stats";
-import { getProject } from "@/lib/projects";
+import { getProject, projects } from "@/lib/projects";
 
 const orders: Record<Metric, string> = {
 	downloads: "Downloads",
@@ -47,6 +47,8 @@ function RouteComponent() {
 	const sorted = sort
 		? stats.toSorted((a, b) => (b[sort] ?? -1) - (a[sort] ?? -1))
 		: stats;
+	const released = sorted.filter(({ slug }) => !getProject(slug)?.comingSoon);
+	const upcoming = projects.filter((project) => project.comingSoon);
 
 	return (
 		<main className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
@@ -83,7 +85,7 @@ function RouteComponent() {
 				</div>
 
 				<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-					{sorted.map((entry) => {
+					{released.map((entry) => {
 						const project = getProject(entry.slug);
 						return (
 							project && (
@@ -102,6 +104,9 @@ function RouteComponent() {
 							)
 						);
 					})}
+					{upcoming.map((project) => (
+						<ComingSoonCard key={project.slug} project={project} />
+					))}
 				</div>
 			</section>
 

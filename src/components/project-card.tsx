@@ -121,3 +121,21 @@ export function ProjectCard({
 		</Link>
 	);
 }
+
+/** Shows a project that is not released yet, without a link or numbers. */
+export function ComingSoonCard({ project }: { project: Project }) {
+	return (
+		<div className="flex flex-col border-2 border-dashed p-5 text-fd-muted-foreground">
+			<div className="flex items-center gap-4">
+				<span className="grid size-14 shrink-0 place-items-center bg-fd-muted">
+					<project.icon aria-hidden="true" className="size-9 opacity-60" />
+				</span>
+				<h3 className="font-bold text-xl">{project.title}</h3>
+			</div>
+			<p className="mt-4 mb-5">{project.description}</p>
+			<p className="mt-auto border-t-2 border-dashed pt-4 font-semibold text-sm">
+				Coming soon
+			</p>
+		</div>
+	);
+}
