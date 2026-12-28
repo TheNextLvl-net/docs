@@ -15,8 +15,11 @@ import {
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { PostHogErrorBoundary, PostHogProvider } from "posthog-js/react";
 import type { ReactNode } from "react";
+import { BlogBanner } from "@/components/blog-banner";
+import { DonationPrompt } from "@/components/donation-prompt";
 import { NotFound } from "@/components/not-found";
 import SearchDialog from "@/components/search";
+import { getNewBlogPost } from "@/lib/blog";
 import globalCss from "./../global.css?url";
 
 export const Route = createRootRoute({
@@ -48,14 +51,20 @@ export const Route = createRootRoute({
 			{ rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
 		],
 	}),
+	loader: () => getNewBlogPost(),
+	staleTime: 10 * 60_000,
 	component: RootComponent,
 	notFoundComponent: NotFound,
 });
 
 function RootComponent() {
+	const newPost = Route.useLoaderData();
+
 	return (
 		<RootDocument>
+			{newPost && <BlogBanner post={newPost} />}
 			<Outlet />
+			<DonationPrompt />
 		</RootDocument>
 	);
 }

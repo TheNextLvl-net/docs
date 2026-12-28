@@ -1,6 +1,9 @@
 import { SiDiscord } from "@icons-pack/react-simple-icons";
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { RssIcon } from "lucide-react";
+import { HandHeart, RssIcon } from "lucide-react";
+
+export const donateUrl = "https://github.com/sponsors/NonSwag";
+
 /**
  * Shared layout configurations
  *
@@ -20,6 +23,14 @@ export const baseOptions: BaseLayoutProps = {
 	links: [
 		{
 			type: "icon",
+			label: "Donate",
+			icon: <HandHeart />,
+			text: "Donate",
+			url: donateUrl,
+			external: true,
+		},
+		{
+			type: "icon",
 			label: "Blog",
 			icon: <RssIcon />,
 			text: "Blog",
@@ -31,6 +42,7 @@ export const baseOptions: BaseLayoutProps = {
 			icon: <SiDiscord />,
 			text: "Discord",
 			url: "https://thenextlvl.net/discord",
+			external: true,
 		},
 	],
 	githubUrl: "https://github.com/TheNextLvl-net",

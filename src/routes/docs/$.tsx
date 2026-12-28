@@ -1,5 +1,5 @@
 import { SiGithub } from "@icons-pack/react-simple-icons";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import type * as PageTree from "fumadocs-core/page-tree";
 import { useFumadocsLoader } from "fumadocs-core/source/client";
@@ -13,13 +13,15 @@ import {
 import type { GetLayoutTabsOptions } from "fumadocs-ui/layouts/shared";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { usePostHog } from "posthog-js/react";
-import { use } from "react";
+import { type CSSProperties, use } from "react";
 import { FreezeTimeline, LossGrid, Scorecard } from "@/components/mdx/charts";
 import { Hint } from "@/components/mdx/hint";
 import { Mermaid } from "@/components/mdx/mermaid";
 import { PluginList } from "@/components/mdx/plugin-list";
+import { ProjectIcon } from "@/components/project-icon";
 import { docsClient } from "@/lib/collections";
 import { baseOptions } from "@/lib/layout.shared";
+import { getFullTitle, getProject } from "@/lib/projects";
 import { source } from "@/lib/source";
 
 export const Route = createFileRoute("/docs/$")({
@@ -37,7 +39,7 @@ export const Route = createFileRoute("/docs/$")({
 		return {
 			meta: [
 				{
-					title: loaderData.title,
+					title: loaderData.fullTitle,
 				},
 				{
 					name: "description",
@@ -45,7 +47,7 @@ export const Route = createFileRoute("/docs/$")({
 				},
 				{
 					property: "og:title",
-					content: loaderData.title,
+					content: loaderData.fullTitle,
 				},
 				{
 					property: "og:description",
@@ -69,7 +71,7 @@ export const Route = createFileRoute("/docs/$")({
 				},
 				{
 					name: "twitter:title",
-					content: loaderData.title,
+					content: loaderData.fullTitle,
 				},
 				{
 					name: "twitter:description",
@@ -96,6 +98,7 @@ const serverLoader = createServerFn({
 			path: page.path,
 			slugs,
 			title: page.data.title,
+			fullTitle: getFullTitle(slugs, page.data.title),
 			description: page.data.description,
 			pageTree: await source.serializePageTree(source.getPageTree()),
 		};
@@ -109,22 +112,51 @@ function DocsContent({ path }: { path: string }) {
 
 	const { toc } = use(page.load());
 	const MDX = page.body;
+	const project = getProject(data.slugs[0]);
+	const isOverview = data.slugs.length === 1;
 
 	return (
-		<DocsPage toc={toc}>
-			<DocsTitle>{data.title}</DocsTitle>
+		<DocsPage
+			toc={toc.filter((item) => item.depth > 1)}
+			breadcrumb={{ enabled: false }}
+		>
+			<header className="flex items-center gap-5">
+				{project && isOverview && (
+					<span
+						className="grid size-18 shrink-0 place-items-center bg-(--project-color)/12 dark:bg-(--project-color)/16"
+						style={{ "--project-color": project.color } as CSSProperties}
+					>
+						<ProjectIcon project={project} className="size-11" />
+					</span>
+				)}
+				<div>
+					{project && !isOverview && (
+						<Link
+							to="/docs/$"
+							params={{ _splat: project.slug }}
+							className="mb-2 flex w-fit items-center gap-2 font-semibold text-fd-muted-foreground text-sm transition-colors hover:text-fd-foreground"
+						>
+							<ProjectIcon project={project} className="size-5" />
+							{project.title}
+						</Link>
+					)}
+					<DocsTitle className="text-balance font-extrabold text-4xl tracking-tight">
+						{project && isOverview ? project.title : data.title}
+					</DocsTitle>
+				</div>
+			</header>
 			<DocsDescription className="mb-0">{data.description}</DocsDescription>
 
 			<a
 				href={`https://github.com/TheNextLvl-net/docs/blob/main/content/docs/${data.path}`}
 				rel="noreferrer noopener"
 				target="_blank"
-				className="mb-8 w-fit border flex items-center gap-2 rounded-md p-2 font-medium text-xs text-fd-secondary-foreground hover:text-fd-accent-foreground hover:bg-fd-accent"
+				className="mb-6 flex w-fit items-center gap-2 border-2 bg-fd-card px-3 py-2 font-medium text-fd-secondary-foreground text-sm transition-colors hover:text-fd-accent-foreground hover:bg-fd-accent"
 				onClick={() => posthog?.capture("documentation_edit_requested")}
 			>
 				<SiGithub className="size-4" /> Edit on GitHub
 			</a>
-			<DocsBody>
+			<DocsBody className="docs-body">
 				<MDX
 					components={{
 						...defaultMdxComponents,
@@ -169,13 +201,12 @@ const tabOptions: GetLayoutTabsOptions = {
 	transform(option, node) {
 		const url = findInternalUrl(node);
 		if (!url) return null;
+		const project = getProject(url.split("/")[2]);
 		return {
 			...option,
 			url,
-			icon: node.icon ? (
-				<div className="size-full [&_svg]:size-full max-md:p-1.5 max-md:rounded-md max-md:border max-md:bg-fd-secondary">
-					{node.icon}
-				</div>
+			icon: project ? (
+				<ProjectIcon project={project} className="size-full" />
 			) : (
 				option.icon
 			),
