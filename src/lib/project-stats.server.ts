@@ -45,19 +45,14 @@ interface ModrinthProject {
 	id: string;
 	downloads: number;
 	followers: number;
-	icon_url: string | null;
 }
 
-export const getModrinth = cached(
-	"Modrinth projects",
-	15 * MINUTE,
-	async () => {
-		const result = await fetchJson<ModrinthProject[]>(
-			"https://api.modrinth.com/v3/organization/thenextlvl/projects",
-		);
-		return new Map(result.map((project) => [project.id, project]));
-	},
-);
+const getModrinth = cached("Modrinth projects", 15 * MINUTE, async () => {
+	const result = await fetchJson<ModrinthProject[]>(
+		"https://api.modrinth.com/v3/organization/thenextlvl/projects",
+	);
+	return new Map(result.map((project) => [project.id, project]));
+});
 
 interface HangarProject {
 	name: string;

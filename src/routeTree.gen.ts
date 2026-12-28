@@ -19,7 +19,6 @@ import { Route as ApiSearchRouteImport } from './routes/api/search'
 import { Route as DocsOgSplatRouteImport } from './routes/docs-og/$'
 import { Route as DocsSplatRouteImport } from './routes/docs/$'
 import { Route as LlmsDotmdxSplatRouteImport } from './routes/llms[.]mdx.$'
-import { Route as ProjectIconSlugRouteImport } from './routes/project-icon/$slug'
 import { Route as homeBlogIndexRouteImport } from './routes/(home)/blog/index'
 import { Route as homeBlogSlugRouteImport } from './routes/(home)/blog/$slug'
 
@@ -72,11 +71,6 @@ const LlmsDotmdxSplatRoute = LlmsDotmdxSplatRouteImport.update({
   path: '/llms.mdx/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProjectIconSlugRoute = ProjectIconSlugRouteImport.update({
-  id: '/project-icon/$slug',
-  path: '/project-icon/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const homeBlogIndexRoute = homeBlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -98,7 +92,6 @@ export interface FileRoutesByFullPath {
   '/docs-og/$': typeof DocsOgSplatRoute
   '/docs/$': typeof DocsSplatRoute
   '/llms.mdx/$': typeof LlmsDotmdxSplatRoute
-  '/project-icon/$slug': typeof ProjectIconSlugRoute
   '/blog/$slug': typeof homeBlogSlugRoute
   '/blog/': typeof homeBlogIndexRoute
 }
@@ -111,7 +104,6 @@ export interface FileRoutesByTo {
   '/docs-og/$': typeof DocsOgSplatRoute
   '/docs/$': typeof DocsSplatRoute
   '/llms.mdx/$': typeof LlmsDotmdxSplatRoute
-  '/project-icon/$slug': typeof ProjectIconSlugRoute
   '/': typeof homeIndexRoute
   '/blog/$slug': typeof homeBlogSlugRoute
   '/blog': typeof homeBlogIndexRoute
@@ -127,7 +119,6 @@ export interface FileRoutesById {
   '/docs-og/$': typeof DocsOgSplatRoute
   '/docs/$': typeof DocsSplatRoute
   '/llms.mdx/$': typeof LlmsDotmdxSplatRoute
-  '/project-icon/$slug': typeof ProjectIconSlugRoute
   '/(home)/': typeof homeIndexRoute
   '/(home)/blog/$slug': typeof homeBlogSlugRoute
   '/(home)/blog/': typeof homeBlogIndexRoute
@@ -144,7 +135,6 @@ export interface FileRouteTypes {
     | '/docs-og/$'
     | '/docs/$'
     | '/llms.mdx/$'
-    | '/project-icon/$slug'
     | '/blog/$slug'
     | '/blog/'
   fileRoutesByTo: FileRoutesByTo
@@ -157,7 +147,6 @@ export interface FileRouteTypes {
     | '/docs-og/$'
     | '/docs/$'
     | '/llms.mdx/$'
-    | '/project-icon/$slug'
     | '/'
     | '/blog/$slug'
     | '/blog'
@@ -172,7 +161,6 @@ export interface FileRouteTypes {
     | '/docs-og/$'
     | '/docs/$'
     | '/llms.mdx/$'
-    | '/project-icon/$slug'
     | '/(home)/'
     | '/(home)/blog/$slug'
     | '/(home)/blog/'
@@ -187,7 +175,6 @@ export interface RootRouteChildren {
   DocsOgSplatRoute: typeof DocsOgSplatRoute
   DocsSplatRoute: typeof DocsSplatRoute
   LlmsDotmdxSplatRoute: typeof LlmsDotmdxSplatRoute
-  ProjectIconSlugRoute: typeof ProjectIconSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -262,13 +249,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LlmsDotmdxSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/project-icon/$slug': {
-      id: '/project-icon/$slug'
-      path: '/project-icon/$slug'
-      fullPath: '/project-icon/$slug'
-      preLoaderRoute: typeof ProjectIconSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/(home)/blog/': {
       id: '/(home)/blog/'
       path: '/blog'
@@ -313,7 +293,6 @@ const rootRouteChildren: RootRouteChildren = {
   DocsOgSplatRoute: DocsOgSplatRoute,
   DocsSplatRoute: DocsSplatRoute,
   LlmsDotmdxSplatRoute: LlmsDotmdxSplatRoute,
-  ProjectIconSlugRoute: ProjectIconSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
