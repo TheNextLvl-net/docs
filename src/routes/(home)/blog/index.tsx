@@ -36,7 +36,7 @@ function RouteComponent() {
 			: posts.filter((post) => post.data.category === selectedCategory);
 
 	return (
-		<main className="mx-auto w-full max-w-4xl px-4 pb-20 sm:px-6">
+		<main className="mx-auto w-full max-w-(--fd-layout-width) px-4 pb-20">
 			<header className="py-14">
 				<h1 className="font-extrabold text-4xl tracking-tight md:text-5xl">
 					Blog

@@ -51,7 +51,7 @@ function RouteComponent() {
 	const upcoming = projects.filter((project) => project.comingSoon);
 
 	return (
-		<main className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6">
+		<main className="mx-auto w-full max-w-(--fd-layout-width) px-4 pb-20">
 			<Hero />
 
 			<section aria-labelledby="plugins">

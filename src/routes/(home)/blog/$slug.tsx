@@ -90,57 +90,53 @@ function RouteComponent() {
 	return (
 		<>
 			<header className="border-b-2">
-				<div className="container mx-auto px-4 py-12 md:py-16">
-					<div className="mx-auto max-w-6xl">
-						<div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
-							<div className="max-w-3xl">
-								<nav className="mb-6 text-sm text-fd-muted-foreground">
-									<Link className="hover:text-fd-foreground" to="/blog">
-										Blog
-									</Link>
-									<span className="mx-2">/</span>
-									<span className="text-fd-foreground">{data.title}</span>
-								</nav>
-								<h1 className="text-balance font-extrabold text-4xl tracking-tight md:text-5xl">
-									{data.title}
-								</h1>
-								{data.description && (
-									<p className="mt-4 text-lg leading-relaxed text-fd-muted-foreground">
-										{data.description}
-									</p>
+				<div className="mx-auto w-full max-w-(--fd-layout-width) px-4 py-12 md:py-16">
+					<div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_280px]">
+						<div className="max-w-3xl">
+							<nav className="mb-6 text-sm text-fd-muted-foreground">
+								<Link className="hover:text-fd-foreground" to="/blog">
+									Blog
+								</Link>
+								<span className="mx-2">/</span>
+								<span className="text-fd-foreground">{data.title}</span>
+							</nav>
+							<h1 className="text-balance font-extrabold text-4xl tracking-tight md:text-5xl">
+								{data.title}
+							</h1>
+							{data.description && (
+								<p className="mt-4 text-lg leading-relaxed text-fd-muted-foreground">
+									{data.description}
+								</p>
+							)}
+							<div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-fd-muted-foreground">
+								{data.author && (
+									<div className="flex items-center gap-2">
+										<span className="text-fd-muted-foreground">By</span>
+										<span className="font-medium text-fd-foreground">
+											{data.author}
+										</span>
+									</div>
 								)}
-								<div className="mt-6 flex flex-wrap items-center gap-4 text-sm text-fd-muted-foreground">
-									{data.author && (
-										<div className="flex items-center gap-2">
-											<span className="text-fd-muted-foreground">By</span>
-											<span className="font-medium text-fd-foreground">
-												{data.author}
-											</span>
-										</div>
-									)}
-									<div className="h-4 w-px bg-fd-muted-foreground" />
-									<time>
-										{new Date(data.lastModified).toLocaleDateString("en-US", {
-											month: "long",
-											day: "numeric",
-											year: "numeric",
-										})}
-									</time>
-									<div className="h-4 w-px bg-fd-muted-foreground" />
-									<span className="text-sm text-fd-muted-foreground">
-										{data.readingTime} min read
-									</span>
-								</div>
+								<div className="h-4 w-px bg-fd-muted-foreground" />
+								<time>
+									{new Date(data.lastModified).toLocaleDateString("en-US", {
+										month: "long",
+										day: "numeric",
+										year: "numeric",
+									})}
+								</time>
+								<div className="h-4 w-px bg-fd-muted-foreground" />
+								<span className="text-sm text-fd-muted-foreground">
+									{data.readingTime} min read
+								</span>
 							</div>
 						</div>
 					</div>
 				</div>
 			</header>
 
-			<main className="container mx-auto px-4 py-10">
-				<div className="mx-auto max-w-6xl">
-					<BlogContent path={data.path} />
-				</div>
+			<main className="mx-auto w-full max-w-(--fd-layout-width) px-4 py-10">
+				<BlogContent path={data.path} />
 			</main>
 		</>
 	);

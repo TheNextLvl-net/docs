@@ -85,3 +85,8 @@ article.prose {
 	font-weight: 700;
 	letter-spacing: -0.01em;
 }
+
+/* Lines up the last icon, instead of its padding, with the content below */
+#nd-nav ul:last-child > li:last-child > a:last-child {
+	margin-inline-end: -0.375rem;
+}
