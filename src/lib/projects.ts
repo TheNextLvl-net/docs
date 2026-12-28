@@ -11,7 +11,6 @@ import {
 	ShieldPlus,
 	ShieldUser,
 	Users,
-	Video,
 	Wrench,
 } from "lucide-react";
 
@@ -29,8 +28,6 @@ export interface Project {
 	modrinth?: string;
 	/** Project name on Hangar */
 	hangar?: string;
-	/** Not released yet, shown grayed out after all other projects */
-	comingSoon?: boolean;
 }
 
 /** Ordered by clicks, which is the order used when the live click counts are unavailable. */
@@ -38,7 +35,7 @@ export const projects: Project[] = [
 	{
 		slug: "worlds",
 		title: "Worlds",
-		description: "Create, import, clone and back up as many worlds as you like",
+		description: "Create, import and back up your worlds",
 		icon: Earth,
 		color: "#22c55e",
 		github: "worlds",
@@ -48,8 +45,7 @@ export const projects: Project[] = [
 	{
 		slug: "portals",
 		title: "Portals",
-		description:
-			"Create custom portals to travel between your worlds and servers",
+		description: "Travel between worlds and servers",
 		icon: Shell,
 		color: "#a855f7",
 		github: "portals",
@@ -59,7 +55,7 @@ export const projects: Project[] = [
 	{
 		slug: "holograms",
 		title: "Holograms",
-		description: "Show floating text, items and blocks anywhere in your world",
+		description: "Floating text, items and blocks",
 		icon: ScanText,
 		color: "#3b82f6",
 		github: "holograms",
@@ -69,8 +65,7 @@ export const projects: Project[] = [
 	{
 		slug: "perworlds",
 		title: "PerWorlds",
-		description:
-			"Give every world its own inventories, a modern alternative to Multiverse-Inventories",
+		description: "Separate inventories for every world",
 		icon: Group,
 		color: "#22c55e",
 		github: "per-worlds",
@@ -80,7 +75,7 @@ export const projects: Project[] = [
 	{
 		slug: "characters",
 		title: "Characters",
-		description: "Bring your server to life with fully featured NPCs",
+		description: "Bring your server to life with NPCs",
 		icon: Users,
 		color: "#f97316",
 		github: "characters",
@@ -90,7 +85,7 @@ export const projects: Project[] = [
 	{
 		slug: "tweaks",
 		title: "Tweaks",
-		description: "The everyday commands your server needs, like Essentials",
+		description: "The everyday commands you need",
 		icon: Wrench,
 		color: "#9ca3af",
 		github: "tweaks",
@@ -100,7 +95,7 @@ export const projects: Project[] = [
 	{
 		slug: "protect",
 		title: "Protect",
-		description: "Protect areas of your world, with a robust API",
+		description: "Protect areas of your world",
 		icon: ShieldUser,
 		color: "#9b0da0",
 		github: "protect",
@@ -110,7 +105,7 @@ export const projects: Project[] = [
 	{
 		slug: "serviceio",
 		title: "ServiceIO",
-		description: "A modern drop-in replacement for Vault",
+		description: "A modern drop-in Vault replacement",
 		icon: Archive,
 		color: "#fbbf24",
 		github: "service-io",
@@ -120,7 +115,7 @@ export const projects: Project[] = [
 	{
 		slug: "commander",
 		title: "Commander",
-		description: "Hide or remove commands and change who can use them",
+		description: "Control who can use which commands",
 		icon: Command,
 		color: "#ffaf0c",
 		github: "commander",
@@ -140,7 +135,7 @@ export const projects: Project[] = [
 	{
 		slug: "redprotect",
 		title: "RedProtect",
-		description: "Stop redstone clocks before they lag your server",
+		description: "Stop redstone clocks causing lag",
 		icon: ShieldPlus,
 		color: "#ef4444",
 		github: "red-protect",
@@ -150,7 +145,7 @@ export const projects: Project[] = [
 	{
 		slug: "gopaintadvanced",
 		title: "goPaintAdvanced",
-		description: "Paint your builds with brushes, a fast and modern goPaint",
+		description: "Paint your builds with brushes",
 		icon: Paintbrush,
 		color: "#3b82f6",
 		github: "goPaintAdvanced",
@@ -160,21 +155,12 @@ export const projects: Project[] = [
 	{
 		slug: "creativeutilities",
 		title: "CreativeUtilities",
-		description: "Handy tools that make building in creative mode easier",
+		description: "Handy tools for creative building",
 		icon: Wrench,
 		color: "#7d7d7d",
 		github: "creative-utilities",
 		modrinth: "zAcZq5oV",
 		hangar: "CreativeUtilities",
-	},
-	{
-		slug: "cinematics",
-		title: "Cinematics",
-		description: "Record camera movements and play them to your players",
-		icon: Video,
-		color: "#22c55e",
-		github: "cinematics",
-		comingSoon: true,
 	},
 ];
 

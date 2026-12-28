@@ -1,28 +1,39 @@
-import { SiDiscord, SiGithub } from "@icons-pack/react-simple-icons";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSearchContext } from "fumadocs-ui/contexts/search";
-import { Newspaper, Search } from "lucide-react";
-import type { ReactNode } from "react";
-import { ComingSoonCard, ProjectCard } from "@/components/project-card";
-import { getProjectStats, type Metric } from "@/lib/project-stats";
-import { getProject, projects } from "@/lib/projects";
+import {
+	Download,
+	Eye,
+	GitFork,
+	type LucideIcon,
+	Star,
+	ThumbsUp,
+	Users,
+} from "lucide-react";
+import type { CSSProperties } from "react";
+import { ProjectIcon } from "@/components/project-icon";
+import {
+	getProjectStats,
+	type Metric,
+	type ProjectStats,
+} from "@/lib/project-stats";
+import { getProject, type Project } from "@/lib/projects";
 
-const orders: Record<Metric, string> = {
-	downloads: "Downloads",
-	stars: "Stars",
-	likes: "Likes",
-	followers: "Followers",
-	forks: "Forks",
-	views: "Views",
-};
-const metrics = Object.keys(orders) as Metric[];
+const metrics: [Metric, LucideIcon][] = [
+	["downloads", Download],
+	["views", Eye],
+	["followers", Users],
+	["stars", Star],
+	["likes", ThumbsUp],
+	["forks", GitFork],
+];
+
+const compact = new Intl.NumberFormat("en", {
+	notation: "compact",
+	maximumFractionDigits: 1,
+});
+const full = new Intl.NumberFormat("en");
 
 export const Route = createFileRoute("/(home)/")({
 	component: RouteComponent,
-	validateSearch: (search: Record<string, unknown>): { sort?: Metric } => {
-		const sort = metrics.find((metric) => metric === search.sort);
-		return sort ? { sort } : {};
-	},
 	loader: () => getProjectStats(),
 	staleTime: 60_000,
 	head: () => ({
@@ -37,176 +48,99 @@ export const Route = createFileRoute("/(home)/")({
 	}),
 });
 
+/**
+ * Centered in the free height, so that it does not stick to the top of large
+ * screens. All plugins are visible without scrolling on a desktop.
+ */
 function RouteComponent() {
-	const { sort } = Route.useSearch();
+	// The loader returns the most clicked project first
 	const stats = Route.useLoaderData();
 
-	// The loader returns the most clicked project first, which also breaks ties
-	const sorted = sort
-		? stats.toSorted((a, b) => (b[sort] ?? -1) - (a[sort] ?? -1))
-		: stats;
-	const released = sorted.filter(({ slug }) => !getProject(slug)?.comingSoon);
-	const upcoming = projects.filter((project) => project.comingSoon);
-
 	return (
-		<main className="mx-auto w-full max-w-(--fd-layout-width) px-4 pb-20">
-			<Hero />
-
-			<section aria-labelledby="plugins">
-				<div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-					<h2 id="plugins" className="font-bold text-3xl">
-						Pick a plugin
-					</h2>
-					<nav
-						aria-label="Order plugins by"
-						className="flex flex-wrap gap-1.5 text-sm"
-					>
-						{[undefined, ...metrics].map((metric) => (
-							<Link
-								key={metric ?? "clicks"}
-								to="/"
-								search={metric ? { sort: metric } : {}}
-								replace
-								resetScroll={false}
-								activeOptions={{ exact: true }}
-								className="border-2 bg-fd-card px-3 py-1.5 font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground aria-[current=page]:border-fd-primary aria-[current=page]:bg-fd-primary aria-[current=page]:text-fd-primary-foreground"
-							>
-								{metric ? orders[metric] : "Most clicked"}
-							</Link>
-						))}
-					</nav>
-				</div>
-
-				<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-					{released.map((entry) => {
+		<main
+			data-wide
+			className="flex min-h-[calc(100svh-3.5rem-1px-var(--fd-banner-height,0px))] w-full flex-col justify-center py-6"
+		>
+			<div className="mx-auto w-full max-w-(--fd-layout-width) px-4">
+				<header className="mb-[clamp(1.5rem,5vh,3.5rem)]">
+					<h1 className="font-extrabold text-4xl leading-none tracking-tight sm:text-5xl md:text-6xl">
+						Next level plugins
+					</h1>
+					<p className="mt-3 font-medium sm:text-xl">
+						Minecraft plugins made with love, built for scale and modern
+						servers.
+					</p>
+				</header>
+				<ul className="grid gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-5 2xl:gap-5">
+					{stats.map((entry) => {
 						const project = getProject(entry.slug);
 						return (
 							project && (
-								<ProjectCard
-									key={entry.slug}
-									project={project}
-									stats={entry}
-									metric={sort}
-								/>
+								<li key={entry.slug}>
+									<PluginCard project={project} stats={entry} />
+								</li>
 							)
 						);
 					})}
-					{upcoming.map((project) => (
-						<ComingSoonCard key={project.slug} project={project} />
-					))}
-				</div>
-			</section>
-
-			<Community />
+				</ul>
+			</div>
 		</main>
 	);
 }
 
-function Hero() {
-	const { setOpenSearch } = useSearchContext();
-
-	return (
-		<header className="flex items-center justify-between gap-12 py-14 md:py-20">
-			<div className="max-w-2xl">
-				<h1 className="text-balance font-extrabold text-4xl leading-tight tracking-tight md:text-6xl">
-					Let’s get your server to the next level
-				</h1>
-				<p className="mt-5 text-balance text-fd-muted-foreground text-lg md:text-xl">
-					Minecraft plugins made with love, built for scale and modern servers.
-				</p>
-				<div className="mt-8 flex flex-wrap gap-3">
-					<button
-						type="button"
-						onClick={() => setOpenSearch(true)}
-						className="flex cursor-pointer items-center gap-2.5 bg-fd-primary px-5 py-3 font-semibold text-fd-primary-foreground transition-opacity hover:opacity-90"
-					>
-						<Search aria-hidden="true" className="size-5" />
-						Search the docs
-					</button>
-					<a
-						href="/discord"
-						target="_blank"
-						rel="noreferrer noopener"
-						className="flex items-center gap-2.5 border-2 bg-fd-card px-5 py-3 font-semibold transition-colors hover:bg-fd-accent"
-					>
-						<SiDiscord aria-hidden="true" className="size-5" />
-						Ask on Discord
-					</a>
-				</div>
-			</div>
-			<img
-				src="/logo.webp"
-				alt=""
-				width={450}
-				height={450}
-				className="hidden size-72 lg:block"
-			/>
-		</header>
-	);
+interface PluginCardProps {
+	project: Project;
+	stats: ProjectStats;
 }
 
-function Community() {
+/**
+ * Pointing at a card swaps the description for the numbers, so that the page stays
+ * easy to scan. Touch screens cannot point, they only show the description.
+ */
+function PluginCard({ project, stats }: PluginCardProps) {
 	return (
-		<section aria-labelledby="community" className="mt-20">
-			<h2 id="community" className="mb-6 font-bold text-3xl">
-				Stuck, or curious?
-			</h2>
-			<div className="grid border-2 bg-fd-card max-md:divide-y-2 md:grid-cols-3 md:divide-x-2">
-				<CommunityLink
-					href="/discord"
-					external
-					icon={<SiDiscord className="size-6" />}
-					title="Join our Discord"
-				>
-					Ask a question and talk to us and other server owners.
-				</CommunityLink>
-				<CommunityLink
-					href="https://github.com/TheNextLvl-net"
-					external
-					icon={<SiGithub className="size-6" />}
-					title="Look at the code"
-				>
-					Report a bug, suggest a feature or contribute on GitHub.
-				</CommunityLink>
-				<CommunityLink
-					href="/blog"
-					icon={<Newspaper className="size-6" />}
-					title="Read the blog"
-				>
-					Find out what is new and what we are working on.
-				</CommunityLink>
-			</div>
-		</section>
-	);
-}
-
-interface CommunityLinkProps {
-	href: string;
-	/** Opens the link in a new tab */
-	external?: boolean;
-	icon: ReactNode;
-	title: string;
-	children: ReactNode;
-}
-
-function CommunityLink({
-	href,
-	external,
-	icon,
-	title,
-	children,
-}: CommunityLinkProps) {
-	return (
-		<a
-			href={href}
-			{...(external && { target: "_blank", rel: "noreferrer noopener" })}
-			className="p-6 transition-colors hover:bg-fd-accent"
+		<Link
+			to="/docs/$"
+			params={{ _splat: project.slug }}
+			style={{ "--project-color": project.color } as CSSProperties}
+			className="group grid h-full grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-3.5 border-2 bg-fd-card p-3 lg:content-start lg:gap-x-2 lg:gap-y-3 lg:py-4 xl:gap-x-2.5 xl:px-4 2xl:gap-x-3 2xl:p-5 text-fd-card-foreground transition-colors duration-150 hover:border-(--project-color) hover:bg-[color-mix(in_oklab,var(--project-color)_10%,var(--color-fd-card))]"
 		>
-			<span aria-hidden="true" className="text-fd-primary">
-				{icon}
+			<span className="row-span-2 grid size-11 place-items-center lg:row-span-1 lg:size-7 xl:size-8 2xl:size-10 bg-(--project-color)/14 transition-colors group-hover:bg-(--project-color)/25 dark:bg-(--project-color)/18">
+				<ProjectIcon
+					project={project}
+					className="size-6 lg:size-5 2xl:size-6"
+				/>
 			</span>
-			<span className="mt-3 block font-bold text-lg">{title}</span>
-			<span className="mt-1 block text-fd-muted-foreground">{children}</span>
-		</a>
+			<h2 className="truncate font-bold text-lg leading-snug lg:text-[0.9375rem] lg:max-xl:tracking-tight xl:text-base 2xl:text-lg">
+				{project.title}
+			</h2>
+			<div className="grid lg:col-span-2">
+				<p className="text-pretty lg:min-h-10 2xl:min-h-12 text-fd-muted-foreground text-sm 2xl:text-base transition-opacity [@media(hover:hover)]:[grid-area:1/1] [@media(hover:hover)]:group-focus-visible:opacity-0 [@media(hover:hover)]:group-hover:opacity-0">
+					{project.description}
+				</p>
+				<ul className="hidden grid-cols-[auto_auto_auto] justify-between gap-x-2 font-medium text-sm tabular-nums lg:max-xl:text-xs lg:max-xl:leading-5 2xl:leading-6 transition-opacity [@media(hover:hover)]:grid [@media(hover:hover)]:[grid-area:1/1] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100">
+					{metrics.map(([metric, Icon]) => {
+						const value = stats[metric];
+						const exact = value === null ? "unknown" : full.format(value);
+						return (
+							<li
+								key={metric}
+								title={`${exact} ${metric}`}
+								className="flex items-center gap-1.5"
+							>
+								<Icon
+									aria-hidden="true"
+									className="size-3.5 shrink-0 text-fd-muted-foreground"
+								/>
+								<span aria-hidden="true">
+									{value === null ? "–" : compact.format(value)}
+								</span>
+								<span className="sr-only">{`${exact} ${metric}`}</span>
+							</li>
+						);
+					})}
+				</ul>
+			</div>
+		</Link>
 	);
 }

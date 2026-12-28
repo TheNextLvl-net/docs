@@ -12,8 +12,9 @@ function RouteComponent() {
 	return (
 		<HomeLayout
 			{...baseOptions}
-			// The navigation and the pages share this width, so that their edges line up
-			className="[--fd-layout-width:72rem]"
+			// The navigation and the pages share this width, so that their edges line up.
+			// Pages without long texts can ask for more with data-wide.
+			className="[--fd-layout-width:72rem] has-data-wide:[--fd-layout-width:87.5rem]"
 			links={[
 				{
 					type: "icon",
