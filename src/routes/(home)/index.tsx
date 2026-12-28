@@ -138,6 +138,8 @@ function Hero() {
 					</button>
 					<a
 						href="/discord"
+						target="_blank"
+						rel="noreferrer noopener"
 						className="flex items-center gap-2.5 border-2 bg-fd-card px-5 py-3 font-semibold transition-colors hover:bg-fd-accent"
 					>
 						<SiDiscord aria-hidden="true" className="size-5" />
@@ -165,6 +167,7 @@ function Community() {
 			<div className="grid border-2 bg-fd-card max-md:divide-y-2 md:grid-cols-3 md:divide-x-2">
 				<CommunityLink
 					href="/discord"
+					external
 					icon={<SiDiscord className="size-6" />}
 					title="Join our Discord"
 				>
@@ -172,6 +175,7 @@ function Community() {
 				</CommunityLink>
 				<CommunityLink
 					href="https://github.com/TheNextLvl-net"
+					external
 					icon={<SiGithub className="size-6" />}
 					title="Look at the code"
 				>
@@ -191,14 +195,26 @@ function Community() {
 
 interface CommunityLinkProps {
 	href: string;
+	/** Opens the link in a new tab */
+	external?: boolean;
 	icon: ReactNode;
 	title: string;
 	children: ReactNode;
 }
 
-function CommunityLink({ href, icon, title, children }: CommunityLinkProps) {
+function CommunityLink({
+	href,
+	external,
+	icon,
+	title,
+	children,
+}: CommunityLinkProps) {
 	return (
-		<a href={href} className="p-6 transition-colors hover:bg-fd-accent">
+		<a
+			href={href}
+			{...(external && { target: "_blank", rel: "noreferrer noopener" })}
+			className="p-6 transition-colors hover:bg-fd-accent"
+		>
 			<span aria-hidden="true" className="text-fd-primary">
 				{icon}
 			</span>

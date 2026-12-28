@@ -42,6 +42,7 @@ export const baseOptions: BaseLayoutProps = {
 			icon: <SiDiscord />,
 			text: "Discord",
 			url: "https://thenextlvl.net/discord",
+			external: true,
 		},
 	],
 	githubUrl: "https://github.com/TheNextLvl-net",
