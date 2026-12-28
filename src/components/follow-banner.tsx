@@ -1,3 +1,4 @@
+import { useTrack } from "@faststats/react";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Project } from "@/lib/projects";
@@ -16,18 +17,21 @@ function remember(key: string) {
 function getLinks(project: Project) {
 	const links = [
 		{
+			site: "GitHub",
 			label: "Star on GitHub",
 			url: `https://github.com/TheNextLvl-net/${project.github}`,
 		},
 	];
 	if (project.modrinth) {
 		links.push({
+			site: "Modrinth",
 			label: "Follow on Modrinth",
 			url: `https://modrinth.com/project/${project.modrinth}`,
 		});
 	}
 	if (project.hangar) {
 		links.push({
+			site: "Hangar",
 			label: "Like on Hangar",
 			url: `https://hangar.papermc.io/TheNextLvl/${project.hangar}`,
 		});
@@ -55,6 +59,7 @@ function loadClicked(project: Project): string[] | null {
 export function FollowBanner({ project }: { project: Project }) {
 	const [clicked, setClicked] = useState<string[] | null>(null);
 	const links = getLinks(project);
+	const track = useTrack();
 
 	// In an effect, as the server does not know what the visitor clicked
 	useEffect(() => setClicked(loadClicked(project)), [project]);
@@ -64,6 +69,11 @@ export function FollowBanner({ project }: { project: Project }) {
 	const close = () => {
 		remember(closedKey(project));
 		setClicked(null);
+		track("prompt_close", {
+			prompt: "follow",
+			project: project.slug,
+			button: "x",
+		});
 	};
 
 	return (
@@ -77,7 +87,7 @@ export function FollowBanner({ project }: { project: Project }) {
 				>
 					<div className="flex flex-1 flex-wrap gap-x-3 md:gap-x-4">
 						<span className="max-md:hidden">Enjoying {project.title}?</span>
-						{links.map(({ label, url }) => (
+						{links.map(({ site, label, url }) => (
 							<a
 								key={url}
 								href={url}
@@ -86,6 +96,11 @@ export function FollowBanner({ project }: { project: Project }) {
 								onClick={() => {
 									remember(clickedKey(url));
 									setClicked(loadClicked(project));
+									track("prompt_click", {
+										prompt: "follow",
+										project: project.slug,
+										link: site,
+									});
 								}}
 								className={`font-medium underline-offset-4 hover:underline ${clicked.includes(url) ? "text-fd-muted-foreground" : "text-fd-foreground"}`}
 							>
