@@ -13,6 +13,7 @@ import {
 import type { GetLayoutTabsOptions } from "fumadocs-ui/layouts/shared";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { type CSSProperties, use } from "react";
+import { FollowBanner } from "@/components/follow-banner";
 import { FreezeTimeline, LossGrid, Scorecard } from "@/components/mdx/charts";
 import { Hint } from "@/components/mdx/hint";
 import { Mermaid } from "@/components/mdx/mermaid";
@@ -173,9 +174,11 @@ function DocsContent({ path }: { path: string }) {
 function Page() {
 	const data = Route.useLoaderData();
 	const { pageTree } = useFumadocsLoader(data);
+	const project = getProject(data.slugs[0]);
 
 	return (
 		<DocsLayout {...baseOptions} tree={pageTree} tabs={tabOptions}>
+			{project && <FollowBanner key={project.slug} project={project} />}
 			<DocsContent path={data.path} />
 		</DocsLayout>
 	);
