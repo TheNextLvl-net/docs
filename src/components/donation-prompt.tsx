@@ -20,7 +20,17 @@ function claimPrompt(): boolean {
 	}
 }
 
-/** Asks for a donation, at most once every 12 hours. */
+/** Keeps the prompt from ever being due again. */
+function silencePrompt() {
+	try {
+		// Read back as a time that never passes
+		localStorage.setItem(STORAGE_KEY, "Infinity");
+	} catch {
+		// Without storage the prompt is never shown anyway
+	}
+}
+
+/** Asks for a donation, at most once every 12 hours, until the visitor clicks on donate. */
 export function DonationPrompt() {
 	const [open, setOpen] = useState(false);
 
@@ -32,6 +42,10 @@ export function DonationPrompt() {
 	if (!open) return null;
 
 	const close = () => setOpen(false);
+	const donate = () => {
+		silencePrompt();
+		close();
+	};
 
 	return (
 		<aside
@@ -65,7 +79,7 @@ export function DonationPrompt() {
 					href={donateUrl}
 					target="_blank"
 					rel="noreferrer noopener"
-					onClick={close}
+					onClick={donate}
 					className="bg-fd-primary px-4 py-2.5 text-fd-primary-foreground transition-opacity hover:opacity-90"
 				>
 					Donate
