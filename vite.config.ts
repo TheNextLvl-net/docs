@@ -29,7 +29,7 @@ const createConfig = () => ({
 		mdx(MdxConfig),
 		sourcemapsPlugin({
 			deleteAfterUpload: true,
-			authToken: process.env.FASTSTATS_UPLOAD_TOKEN,
+			apiKey: process.env.FASTSTATS_UPLOAD_TOKEN,
 			enabled: process.env.GITHUB_REF_NAME === "main",
 		}),
 		posthog({
@@ -47,7 +47,8 @@ const createConfig = () => ({
 		}),
 		nitro({
 			exportConditions: ["!unwasm"],
-			traceDeps: ["takumi-js*"],
+			// Bun loads the CommonJS builds of these packages, which are only copied by a full trace
+			traceDeps: ["@takumi-rs/core*", "@takumi-rs/helpers*", "takumi-js*"],
 			routeRules: {
 				"/discord": {
 					redirect: { to: "https://discord.com/invite/npPXFQcsK8" },
