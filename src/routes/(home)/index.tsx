@@ -103,7 +103,7 @@ function PluginCard({ project, stats }: PluginCardProps) {
 			to="/docs/$"
 			params={{ _splat: project.slug }}
 			style={{ "--project-color": project.color } as CSSProperties}
-			className="group grid h-full grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-3.5 border-2 bg-fd-card p-3 lg:content-start lg:gap-x-2 lg:gap-y-3 lg:py-4 xl:gap-x-2.5 xl:px-4 2xl:gap-x-3 2xl:p-5 text-fd-card-foreground transition-colors duration-150 hover:border-(--project-color) hover:bg-[color-mix(in_oklab,var(--project-color)_10%,var(--color-fd-card))]"
+			className="group grid h-full grid-cols-[auto_minmax(0,1fr)] content-center items-center gap-x-3.5 border bg-fd-card p-3 lg:content-start lg:gap-x-2 lg:gap-y-3 lg:py-4 xl:gap-x-2.5 xl:px-4 2xl:gap-x-3 2xl:p-5 text-fd-card-foreground transition-colors duration-150 hover:border-(--project-color) hover:bg-[color-mix(in_oklab,var(--project-color)_10%,var(--color-fd-card))]"
 		>
 			<span className="row-span-2 grid size-11 place-items-center lg:row-span-1 lg:size-7 xl:size-8 2xl:size-10 bg-(--project-color)/14 transition-colors group-hover:bg-(--project-color)/25 dark:bg-(--project-color)/18">
 				<ProjectIcon
