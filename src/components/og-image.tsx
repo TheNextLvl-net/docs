@@ -20,7 +20,8 @@ export function OgImage({
 				width: "1200px",
 				height: "630px",
 				color: "white",
-				backgroundColor: "rgb(10,10,10)",
+				backgroundColor: "rgb(17,19,18)",
+				borderLeft: "24px solid rgb(76,217,81)",
 			}}
 		>
 			<div

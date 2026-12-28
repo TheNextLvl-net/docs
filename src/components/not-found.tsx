@@ -2,19 +2,27 @@ import { Link } from "@tanstack/react-router";
 
 export function NotFound() {
 	return (
-		<main className="flex h-screen flex-col items-center justify-center text-center">
-			<div className="space-y-4">
-				<h1 className="text-6xl font-bold text-[#141312] dark:text-[#f6f5f3]">
-					404
-				</h1>
-				<h2 className="text-2xl font-regular text-muted-foreground font-inter">
-					Oops! Page Not Found.
-				</h2>
-				<p className="text-lg text-muted-foreground">
-					We couldn&apos;t find the page you were looking for.
-				</p>
-				<Link to="/">Go back home</Link>
-			</div>
+		<main className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
+			<img
+				src="/logo.webp"
+				alt=""
+				width={450}
+				height={450}
+				className="size-36"
+			/>
+			<h1 className="mt-6 text-balance font-extrabold text-4xl tracking-tight md:text-5xl">
+				There is no page here
+			</h1>
+			<p className="mt-4 max-w-md text-fd-muted-foreground text-lg">
+				It may have moved, or the link has a typo. You can find every plugin on
+				the start page.
+			</p>
+			<Link
+				to="/"
+				className="mt-8 bg-fd-primary px-5 py-3 font-semibold text-fd-primary-foreground transition-opacity hover:opacity-90"
+			>
+				Show all plugins
+			</Link>
 		</main>
 	);
 }

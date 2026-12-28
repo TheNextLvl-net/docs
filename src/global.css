@@ -1,7 +1,84 @@
 @import "tailwindcss";
-@import "fumadocs-ui/css/dusk.css";
+@import "@fontsource-variable/figtree";
+@import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 
-* {
+@theme {
+	--font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+
+	--color-fd-background: hsl(120, 16%, 98%);
+	--color-fd-foreground: hsl(145, 16%, 13%);
+	--color-fd-muted: hsl(130, 16%, 95%);
+	--color-fd-muted-foreground: hsl(145, 6%, 36%);
+	--color-fd-popover: hsl(0, 0%, 100%);
+	--color-fd-popover-foreground: hsl(145, 16%, 13%);
+	--color-fd-card: hsl(0, 0%, 100%);
+	--color-fd-card-foreground: hsl(145, 16%, 13%);
+	--color-fd-border: hsl(130, 12%, 87%);
+	--color-fd-primary: hsl(138, 76%, 25%);
+	--color-fd-primary-foreground: hsl(0, 0%, 100%);
+	--color-fd-secondary: hsl(130, 16%, 94%);
+	--color-fd-secondary-foreground: hsl(145, 16%, 16%);
+	--color-fd-accent: hsl(130, 28%, 92%);
+	--color-fd-accent-foreground: hsl(145, 20%, 14%);
+	--color-fd-ring: hsl(138, 76%, 25%);
+}
+
+.dark {
+	--color-fd-background: hsl(145, 8%, 7%);
+	--color-fd-foreground: hsl(120, 8%, 92%);
+	--color-fd-muted: hsl(145, 7%, 13%);
+	--color-fd-muted-foreground: hsl(130, 5%, 67%);
+	--color-fd-popover: hsl(145, 7%, 11%);
+	--color-fd-popover-foreground: hsl(120, 8%, 92%);
+	--color-fd-card: hsl(145, 7%, 10%);
+	--color-fd-card-foreground: hsl(120, 8%, 92%);
+	--color-fd-border: hsl(145, 6%, 20%);
+	--color-fd-primary: hsl(122, 64%, 58%);
+	--color-fd-primary-foreground: hsl(145, 40%, 6%);
+	--color-fd-secondary: hsl(145, 7%, 14%);
+	--color-fd-secondary-foreground: hsl(120, 8%, 92%);
+	--color-fd-accent: hsl(140, 12%, 16%);
+	--color-fd-accent-foreground: hsl(120, 10%, 95%);
+	--color-fd-ring: hsl(122, 64%, 58%);
+}
+
+/* Hard corners everywhere, also in the components of fumadocs */
+*,
+::before,
+::after {
 	border-radius: 0;
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-fd-ring);
+	outline-offset: 2px;
+}
+
+::selection {
+	background-color: color-mix(
+		in oklab,
+		var(--color-fd-primary) 30%,
+		transparent
+	);
+}
+
+.docs-body,
+article.prose {
+	font-size: 1.0625rem;
+	line-height: 1.75;
+}
+
+/* Most pages repeat their title, which the page header already shows */
+.docs-body > h1:first-child {
+	display: none;
+}
+
+.docs-body > h1:first-child + * {
+	margin-top: 0;
+}
+
+.prose :is(h1, h2, h3, h4) {
+	font-weight: 700;
+	letter-spacing: -0.01em;
 }

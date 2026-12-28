@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import ImageResponse from "takumi-js/response";
 import { OgImage } from "@/components/og-image";
+import { getFullTitle } from "@/lib/projects";
 import { source } from "@/lib/source";
 
 export const Route = createFileRoute("/docs-og/$")({
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/docs-og/$")({
 
 				return new ImageResponse(
 					<OgImage
-						title={page.data.title}
+						title={getFullTitle(page.slugs, page.data.title)}
 						description={page.data.description}
 					/>,
 					{
