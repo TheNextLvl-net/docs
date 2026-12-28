@@ -1,3 +1,4 @@
+import { useTrack } from "@faststats/react";
 import { HandHeart, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { donateUrl } from "@/lib/layout.shared";
@@ -33,6 +34,7 @@ function silencePrompt() {
 /** Asks for a donation, at most once every 12 hours, until the visitor clicks on donate. */
 export function DonationPrompt() {
 	const [open, setOpen] = useState(false);
+	const track = useTrack();
 
 	useEffect(() => {
 		const timeout = setTimeout(() => setOpen(claimPrompt()), DELAY);
@@ -41,10 +43,14 @@ export function DonationPrompt() {
 
 	if (!open) return null;
 
-	const close = () => setOpen(false);
+	const close = (button: "x" | "maybe later") => {
+		setOpen(false);
+		track("prompt_close", { prompt: "donation", button });
+	};
 	const donate = () => {
 		silencePrompt();
-		close();
+		setOpen(false);
+		track("prompt_click", { prompt: "donation", link: "Donate" });
 	};
 
 	return (
@@ -55,7 +61,7 @@ export function DonationPrompt() {
 			<button
 				type="button"
 				aria-label="Close"
-				onClick={close}
+				onClick={() => close("x")}
 				className="absolute top-3 right-3 cursor-pointer p-1 text-fd-muted-foreground transition-colors hover:text-fd-foreground"
 			>
 				<X aria-hidden="true" className="size-4" />
@@ -86,7 +92,7 @@ export function DonationPrompt() {
 				</a>
 				<button
 					type="button"
-					onClick={close}
+					onClick={() => close("maybe later")}
 					className="cursor-pointer border-2 px-4 py-2 transition-colors hover:bg-fd-accent"
 				>
 					Maybe later
