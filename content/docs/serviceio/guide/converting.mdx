@@ -1,0 +1,37 @@
+---
+title: Converting Data
+description: Switch to another plugin without losing data
+icon: ArrowRightLeft
+---
+
+`/service convert` copies data from one plugin to another plugin of the same category.
+
+```
+/service convert <category> <source> <target>
+```
+
+For example, `/service convert economy Essentials EzEconomy`. The names are those that `/service info` shows for ServiceIO, and the command suggests them.
+
+| Category      | What is copied                                                                               |
+|---------------|----------------------------------------------------------------------------------------------|
+| `economy`     | Accounts and their balances                                                                  |
+| `banks`       | Banks, their members and balances                                                                |
+| `permissions` | Groups with their inheritance, members, permissions, prefixes and suffixes, also per world   |
+| `holograms`   | Holograms                                                                                    |
+| `characters`  | NPCs with their skins, equipment, glowing, size, view permissions and click actions          |
+
+## How to Convert
+
+<Callout type="warning" title="Create a backup">
+  The source is not changed, but the target is. Back up the data of both plugins before you start.
+</Callout>
+
+1. Install both plugins and start the server
+2. Run `/service info` to check that both of them were found
+3. Run the conversion, and wait for its report
+4. Check the result, then remove the old plugin
+
+Before anything is written, ServiceIO checks whether the target can hold the data. If it cannot, the conversion stops and tells you why.
+Afterwards, it reports what could not be copied, for example a feature the new plugin does not have. The console has the full list.
+
+Temporary permissions, groups and prefixes are not copied, because they would become permanent.

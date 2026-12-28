@@ -1,0 +1,103 @@
+---
+title: Performance
+description: Where ServiceIO is faster than Vault and VaultUnlocked, and where it is not
+icon: Gauge
+---
+
+<Scorecard
+  names={["Vault", "VaultUnlocked", "ServiceIO"]}
+  rows={[
+    {
+      title: "Players who are online, data is in memory",
+      results: [
+        { verdict: "good", text: "Fast" },
+        { verdict: "good", text: "Fast" },
+        { verdict: "good", text: "Fast" },
+      ],
+    },
+    {
+      title: "Economy with a database",
+      results: [
+        { verdict: "bad", text: "Freezes the server" },
+        { verdict: "limited", text: "Needs AsyncEconomy" },
+        { verdict: "good", text: "Server keeps running" },
+      ],
+    },
+    {
+      title: "Permissions of offline players",
+      results: [
+        { verdict: "bad", text: "Refused by LuckPerms" },
+        { verdict: "bad", text: "Refused by LuckPerms" },
+        { verdict: "good", text: "Server keeps running" },
+      ],
+    },
+    {
+      title: "Changing money from any thread",
+      results: [
+        { verdict: "bad", text: "Up to the economy" },
+        { verdict: "bad", text: "Up to the economy" },
+        { verdict: "good", text: "Uses the right thread" },
+      ],
+    },
+  ]}
+/>
+
+In the last three situations, ServiceIO is only better if both sides take part:
+
+- **The plugin that asks** uses ServiceIO's API. Through Vault, it waits like it always did
+- **The economy or permission plugin** is [supported natively](/docs/serviceio/plugins). If ServiceIO only reaches it through its Vault hook, it is called on the thread of the caller, as with Vault
+
+## Loading Data
+
+Vault returns its answer directly, so the server has to wait for it. ServiceIO returns an [effect](/docs/serviceio/api/effects), which loads the data on another thread.
+
+<FreezeTimeline
+  title="Loading 100 balances that take 1 ms each"
+  end={110}
+  rows={[
+    { label: "Vault", frozen: 105.4, done: 105.4 },
+    { label: "VaultUnlocked", frozen: 105.5, done: 105.5 },
+    { label: "ServiceIO", frozen: 0.4, done: 50 },
+    { label: "VaultUnlocked, AsyncEconomy", frozen: 0.3, done: 50 },
+    { label: "Vault, from another thread", frozen: 0.2, done: 41 },
+  ]}
+/>
+
+A tick takes 50 ms, so Vault makes the server skip two of them. The economy in this test is simulated: it does nothing but wait, like one that asks a database.
+ServiceIO allocates more memory on the server thread for this: 65 KB, compared to 7 KB with Vault.
+
+Without ServiceIO, there are two ways to avoid the wait:
+
+- **`AsyncEconomy` of VaultUnlocked** does not freeze the server either, but economies have to support it, and EssentialsX, for example, does not. It also does not promise that calls from several threads are safe
+- **Calling Vault from another thread** only works if the plugin behind it can handle that, and Vault cannot tell you
+
+## Changing Money from Any Thread
+
+EssentialsX cannot handle it. We made 4,000 deposits from eight threads at the same time, in five separate runs. All of them were reported as successful:
+
+<LossGrid
+  title="Deposits that got lost in each run of 4,000"
+  rows={[
+    { label: "Vault", lost: [7, 4, 4, 5, 6] },
+    { label: "VaultUnlocked", lost: [4, 2, 3, 3, 4] },
+    { label: "ServiceIO", lost: [0, 0, 0, 0, 0] },
+  ]}
+/>
+
+ServiceIO knows which thread EssentialsX needs and changes the balance there.
+
+## Which Method to Use
+
+If the data is in memory, a permission check of LuckPerms takes about 90 ns with Vault, VaultUnlocked and ServiceIO. With ServiceIO's API, you can choose:
+
+- **Cached** methods, such as `getCachedPermission`, are as fast as Vault. Use them for players who are online
+- **Effects** also work if the data has to be loaded first. Awaiting one takes about 130 ns longer, so 1,000 permission checks take 0.4% of a tick instead of 0.2%
+
+## How It Was Measured
+
+- Paper 26.4.1 on Java 25 and an Intel Core i7-12700KF, with LuckPerms 5.5.95 and EssentialsX 2.22.1
+- Vault 1.7.3, VaultUnlocked 2.21.1 and a development build of ServiceIO 3
+- Five runs of about two minutes each, on freshly started servers and in a different order every time
+- Times are medians of 60 rounds for loading, and of at least 70 million calls for data in memory
+
+The numbers of your server will differ, but the relations between them should be similar.

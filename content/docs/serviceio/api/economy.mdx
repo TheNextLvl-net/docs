@@ -1,0 +1,94 @@
+---
+title: Economy
+description: Balances, transactions and banks
+icon: Landmark
+---
+
+## Balances
+
+```java
+PlayerAccount account = Services.require(EconomyController.class).getAccount(player);
+
+account.getBalance()
+        .thenOn(PaperEffects.entity(player), balance -> {
+            player.sendMessage(account.getCurrencyProvider().getDefaultCurrency().format(balance, player));
+            return balance;
+        })
+        .fork();
+```
+
+- Amounts are `BigDecimal`, so nothing is lost by rounding
+- `getCachedBalance()` answers immediately if the balance is in memory, for scoreboards and placeholders
+- `getAccount` also accepts a `UUID`, for players who are offline
+
+## Transactions
+
+`deposit`, `withdraw`, `setBalance` and `transfer` produce a `TransactionResult`:
+
+```java
+Services.require(EconomyController.class).getAccount(player)
+        .withdraw(price)
+        .thenOn(PaperEffects.entity(player), result -> {
+            switch (result.status()) {
+                case SUCCESS -> giveItem(player);
+                case INSUFFICIENT_FUNDS -> player.sendMessage("You cannot afford that");
+                default -> player.sendMessage("Not bought: " + result.status());
+            }
+            return result;
+        })
+        .fork();
+```
+
+<Callout type="warning" title="Do not check the balance first">
+  Between `has` and `withdraw`, the balance can change. Just withdraw, and look at the result.
+</Callout>
+
+Money is not returned if what follows fails. If you cannot hand out the goods, deposit the price again.
+
+### Transfers
+
+```java
+var economy = Services.require(EconomyController.class);
+
+economy.getAccount(player)
+        .transfer(economy.getAccount(target), new BigDecimal("25"))
+        .tap(result -> plugin.getLogger().info("Transfer: " + result.status()))
+        .fork();
+```
+
+If the target refuses the money, it goes back to the sender. Accounts and banks can be mixed.
+
+## Currencies
+
+Every method exists with and without a currency. Without one, the default currency is used:
+
+```java
+var economy = Services.require(EconomyController.class);
+
+economy.getCurrency("gems").ifPresent(gems ->
+        economy.getAccount(player).deposit(BigDecimal.TEN, gems).fork());
+```
+
+## Banks
+
+A `Bank` is an account like any other, with an ID and a name:
+
+```java
+Services.require(BankController.class).getBanks(player)
+        .thenOn(PaperEffects.entity(player), banks -> {
+            banks.forEach(bank -> player.sendMessage(bank.getName()));
+            return banks;
+        })
+        .fork();
+```
+
+## Features
+
+| Feature              | Of                  | What it does                       |
+|----------------------|---------------------|------------------------------------|
+| `AccountCreation`    | `EconomyController` | Creates accounts                   |
+| `AccountDeletion`    | `EconomyController` | Deletes accounts                   |
+| `Leaderboard`        | `EconomyController` | The richest players                |
+| `TransactionHistory` | `EconomyController` | Past transactions of a player      |
+| `BankManagement`     | `BankController`    | Creates and deletes banks          |
+| `BankMembers`        | `Bank`              | Members of a bank                  |

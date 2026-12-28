@@ -1,0 +1,105 @@
+---
+title: Repository
+description: Add the ServiceIO API to your project
+icon: BookDown
+---
+
+import { Tab, Tabs } from "fumadocs-ui/components/tabs"
+import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock"
+export const version = "3.0.0-rc.0"
+
+## Add our Repository
+
+To start, add our repository to your project:
+
+<Tabs defaultIndex='1' groupId="language" items={['Maven', 'Gradle Kotlin', 'Gradle Groovy', 'SBT']}>
+  <Tab id="maven" value="Maven">
+    ```xml
+    <repository>
+      <id>thenextlvl-releases</id>
+      <name>TheNextLvl</name>
+      <url>https://repo.thenextlvl.net/releases</url>
+    </repository>
+    ```
+  </Tab>
+  <Tab id="kotlin" value="Gradle Kotlin">
+    ```kts
+    maven {
+      name = "thenextlvlReleases"
+      url = uri("https://repo.thenextlvl.net/releases")
+    }
+    ```
+  </Tab>
+  <Tab id="groovy" value="Gradle Groovy">
+    ```groovy
+    maven {
+      name "thenextlvlReleases"
+      url "https://repo.thenextlvl.net/releases"
+    }
+    ```
+  </Tab>
+  <Tab id="sbt" value="SBT">
+    ```scala
+    resolvers +=
+      "thenextlvl-releases"
+        at "https://repo.thenextlvl.net/releases"
+    ```
+  </Tab>
+</Tabs>
+
+## Add the ServiceIO API
+
+Add ServiceIO's API as a dependency. ServiceIO is a plugin of its own, so do not include it in your jar:
+
+<Tabs
+  defaultIndex="1"
+  groupId="language"
+  items={["Maven", "Gradle Kotlin", "Gradle Groovy", "SBT"]}
+>
+  <Tab id="maven" value="Maven">
+    <DynamicCodeBlock
+      lang="xml"
+      code={`<dependency>
+    <groupId>net.thenextlvl</groupId>
+    <artifactId>service-io</artifactId>
+    <version>${version}</version>
+    <scope>provided</scope>
+</dependency>`}
+    />
+  </Tab>
+  <Tab id="kotlin" value="Gradle Kotlin">
+    <DynamicCodeBlock lang="kts" code={`compileOnly("net.thenextlvl:service-io:${version}")`} />
+  </Tab>
+  <Tab id="groovy" value="Gradle Groovy">
+    <DynamicCodeBlock
+      lang="groovy"
+      code={`compileOnly "net.thenextlvl:service-io:${version}"`}
+    />
+  </Tab>
+  <Tab id="sbt" value="SBT">
+    <DynamicCodeBlock lang="scala" code={`"net.thenextlvl" % "service-io" % "${version}" % "provided"`} />
+  </Tab>
+</Tabs>
+
+<Callout type="info">
+  You can find all versions on the [repository](https://repo.thenextlvl.net/#/releases/net/thenextlvl/service-io).
+</Callout>
+
+## Declare the Dependency
+
+In a `paper-plugin.yml`:
+
+```yaml
+dependencies:
+  server:
+    ServiceIO:
+      load: BEFORE
+      required: true
+      join-classpath: true
+```
+
+If you only use the interfaces of Vault, which ServiceIO includes, depend on `Vault` in your `plugin.yml` as before:
+
+```yaml
+depend: [Vault]
+```

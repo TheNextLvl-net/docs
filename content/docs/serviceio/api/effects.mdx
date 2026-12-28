@@ -1,0 +1,86 @@
+---
+title: Effects
+description: Work that runs on the right thread
+icon: Zap
+---
+
+An `Effect<T>` describes work that produces a `T`. Creating one does nothing, so you can combine effects first and then run the result.
+
+<Callout type="warning" title="Don't forget to run it">
+  `account.deposit(price);` alone does **not** deposit anything. Your IDE warns about it, because all of these methods are marked as pure.
+</Callout>
+
+## Running
+
+| Method           | When to use it                                                                                       |
+|------------------|------------------------------------------------------------------------------------------------------|
+| `fork()`         | Start it and move on. Problems are logged                                                            |
+| `runAsync()`     | Start it and get a `Handle` to wait for it or cancel it                                              |
+| `toFuture()`     | Start it and get a `CompletableFuture`                                                               |
+| `await(timeout)` | Wait for the result. Do not do this on the server thread, unless you know that the data is in memory |
+
+None of them moves the work to another thread. That is up to the effect itself.
+
+## Choosing the Thread
+
+Providers switch threads by themselves if they have to. You only choose where **your** code continues:
+
+```java
+Services.require(EconomyController.class).getAccount(player)
+        .withdraw(price)
+        .thenOn(PaperEffects.entity(player), result -> {
+            if (result.successful()) giveItem(player);
+            return result;
+        })
+        .fork();
+```
+
+| Method                       | Continues on                                                        |
+|------------------------------|---------------------------------------------------------------------|
+| `thenSync`                   | The server thread, or the global region on Folia                    |
+| `thenAsync`                  | Another thread, for work that takes long                            |
+| `thenOn(context, …)`         | The thread of an entity or region, see `PaperEffects`               |
+| `map`, `flatMap`, `tap`      | Wherever the previous step ended                                    |
+
+`PaperEffects.entity(player)` and `PaperEffects.region(location)` are right on Paper and on Folia.
+
+## Combining
+
+```java
+var accounts = Services.require(EconomyController.class);
+var users = Services.require(PermissionController.class);
+
+accounts.getAccount(target).getBalance()
+        .zip(users.getUser(target).hasPermission("shop.vip"), (balance, vip) ->
+                vip ? "VIP with " + balance : "Customer with " + balance)
+        .thenOn(PaperEffects.entity(player), text -> {
+            player.sendMessage(text);
+            return text;
+        })
+        .fork();
+```
+
+- `flatMap` continues with another effect
+- `zip` combines two effects, `Effect.all` any number of them
+- `Effect.of`, `Effect.sync` and `Effect.async` turn your own code into an effect, and `Effect.fromFuture` a future
+
+## When Something Goes Wrong
+
+A failed effect skips all following steps. `fork()` logs the problem, so you only need to handle what you can do something about:
+
+```java
+Services.require(EconomyController.class).getAccount(player).getBalance()
+        .timeout(Duration.ofSeconds(3))
+        .recover(error -> BigDecimal.ZERO)
+        .thenOn(PaperEffects.entity(player), balance -> {
+            player.sendMessage("You have " + balance);
+            return balance;
+        })
+        .fork();
+```
+
+- `recover` continues with a value, `catchAll` with another effect
+- `retry` tries again
+- `ensuring` always runs, whatever happens
+
+A transaction that is refused, for example because the player has too little money, is **not** a failure. It has a [result](/docs/serviceio/api/economy#transactions) that tells you why.

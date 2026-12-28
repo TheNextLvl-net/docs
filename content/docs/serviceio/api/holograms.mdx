@@ -1,0 +1,59 @@
+---
+title: Holograms
+description: Create and change holograms of any plugin
+icon: TextAlignStart
+---
+
+## Creating
+
+```java
+Services.require(HologramController.class).createHologram("welcome", location,
+        HologramLine.text(Component.text("Welcome!")),
+        HologramLine.item(ItemStack.of(Material.DIAMOND)),
+        HologramLine.paged(Duration.ofSeconds(5),
+                HologramLine.text(Component.text("First page")),
+                HologramLine.text(Component.text("Second page")))
+).fork();
+```
+
+Effects switch to the right thread by themselves, so you can run them from anywhere.
+Not every plugin can show every line. `canDisplay` tells you in advance.
+
+## Changing
+
+Lines never change. You replace them instead:
+
+```java
+Services.require(HologramController.class).getHologram("welcome").ifPresent(hologram -> {
+    hologram.editLines(lines -> lines.set(0, HologramLine.text(Component.text("Hello!")))).fork();
+    hologram.teleport(location).fork();
+});
+```
+
+A line can have settings of its own with `withOffset`, `withStyle` and `withViewPermission`.
+
+## Clicks
+
+```java
+Services.require(HologramController.class).getHologram("welcome")
+        .flatMap(hologram -> hologram.getFeature(Clickable.class))
+        .ifPresent(clickable -> clickable.onClick(plugin, click ->
+                click.player().sendMessage("You clicked " + click.hologram().getName())).fork());
+```
+
+Handlers are not saved. `ClickActions` are, for plugins that support them.
+
+## Features
+
+| Feature            | Of                   | What it does                                       |
+|--------------------|----------------------|----------------------------------------------------|
+| `PrivateHolograms` | `HologramController` | Creates holograms only certain players see         |
+| `Persistence`      | `Hologram`           | Whether it is still there after a restart          |
+| `Viewers`          | `Hologram`           | Who sees it                                        |
+| `ViewPermission`   | `Hologram`           | Which permission players need to see it            |
+| `Pages`            | `Hologram`           | Several pages that players switch between          |
+| `Styling`          | `Hologram`           | Scale, background, alignment and more              |
+| `Clickable`        | `Hologram`           | Calls your code when a player clicks               |
+| `ClickActions`     | `Hologram`           | Runs saved actions when a player clicks            |
+
+To show each player another name or number, use a placeholder in one hologram. That is much cheaper than a hologram per player.

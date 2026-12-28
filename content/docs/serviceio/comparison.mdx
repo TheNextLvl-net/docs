@@ -19,10 +19,25 @@ This page provides an objective comparison between **ServiceIO**, **Vault**, and
 |-------------------------|----------------------------------------------------|-----------------------------------------------------------------|--------------------------------------------|
 | **Server Software**     | Paper, Folia                                       | Bukkit, Spigot, Paper, Folia                                    | Bukkit, Spigot, Paper                      |
 | **Folia Support**       | ✅                                                  | ✅                                                               | ❌                                          |
-| **MC Versions**         | 1.21 – latest                                      | 1.9 – latest                                                    | 1.13 – 1.17                                |
+| **MC Versions**         | 1.21.4 – latest                                    | 1.9 – latest                                                    | 1.13 – 1.17                                |
 | **Open Source**         | ✅ GPL-3.0                                          | ✅ LGPL-3.0                                                      | ✅ LGPL-3.0                                 |
 | **Actively Maintained** | ✅                                                  | ✅                                                               | ❌                                          |
 | **PlaceholderAPI**      | ✅                                                  | ✅                                                               | ❌                                          |
+| **MiniPlaceholders**    | ✅                                                  | ❌                                                               | ❌                                          |
+
+## Performance
+
+As long as the data is in memory, all three are equally fast. If it has to be loaded, ServiceIO does not freeze the server with plugins it supports natively, see the [measurements](/docs/serviceio/performance).
+
+## Developer Experience
+
+| Feature                     | [ServiceIO](https://modrinth.com/project/MNPyHOe7) | [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked) | [Vault](https://github.com/MilkBowl/Vault) |
+|-----------------------------|----------------------------------------------------|-----------------------------------------------------------------|--------------------------------------------|
+| **Thread safety**           | <Hint text="For every plugin that ServiceIO supports natively, it knows which thread that plugin needs and switches to it. Plugins that are only reached through their Vault hook are called on the thread you are on.">✅ Effects use the right thread</Hint>                     | ❌                                                               | ❌                                          |
+| **Null safety**             | ✅                                                  | ❌                                                               | ❌                                          |
+| **Method contracts**        | ✅                                                  | ❌                                                               | ❌                                          |
+| **Service Conversion**      | ✅                                                  | ❌                                                               | ❌                                          |
+| **Modern API**              | ✅                                                  | ⚠️ Extended Vault API                                           | ❌                                          |
 
 ## Service APIs
 
@@ -35,26 +50,20 @@ What types of services each plugin provides.
 | **Chat**        | ✅                                                  | ✅                                                               | ✅                                          |
 | **NPCs**        | ✅                                                  | ❌                                                               | ❌                                          |
 | **Holograms**   | ✅                                                  | ❌                                                               | ❌                                          |
+| **Protection**  | ✅                                                  | ⚠️ API only, no native support                                  | ❌                                          |
+| **Block logs**  | ✅                                                  | ❌                                                               | ❌                                          |
+| **Placeholders**| ✅                                                  | ❌                                                               | ❌                                          |
 
 ## Economy Features
 
 | Feature                    | [ServiceIO](https://modrinth.com/project/MNPyHOe7) | [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked) | [Vault](https://github.com/MilkBowl/Vault) |
 |----------------------------|----------------------------------------------------|-----------------------------------------------------------------|--------------------------------------------|
-| **Multi-Currency**         | ⚠️ Work in progress                                | ✅                                                               | ❌                                          |
+| **Multi-Currency**         | ✅                                                  | ✅                                                               | ❌                                          |
 | **Banking**                | ✅                                                  | ✅                                                               | ✅                                          |
-| **Per-World Balances**     | ✅                                                  | ✅                                                               | ✅                                          |
+| **Per-World Balances**     | <Hint text="Hardly any economy plugin has balances per world: at most two of the nine we looked at. For all others, the API would have promised something they cannot do.">❌ Removed in version 3</Hint>                             | ✅                                                               | ✅                                          |
 | **Offline Player Support** | ✅                                                  | ✅                                                               | ✅                                          |
 | **BigDecimal Support**     | ✅                                                  | ✅                                                               | ❌                                          |
-| **Async Data Loading**     | ✅                                                  | ❌                                                               | ❌                                          |
-
-## Developer Experience
-
-| Feature                     | [ServiceIO](https://modrinth.com/project/MNPyHOe7) | [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked) | [Vault](https://github.com/MilkBowl/Vault) |
-|-----------------------------|----------------------------------------------------|-----------------------------------------------------------------|--------------------------------------------|
-| **Null safety**             | ✅                                                  | ❌                                                               | ❌                                          |
-| **Method contracts**        | ✅                                                  | ❌                                                               | ❌                                          |
-| **Service Conversion**      | ✅                                                  | ❌                                                               | ❌                                          |
-| **Modern API**              | ✅                                                  | ⚠️ Extended Vault API                                           | ❌                                          |
+| **Async Data Loading**     | ✅                                                  | ⚠️ Optional, only economies                                     | ❌                                          |
 
 <Callout type="info" title="Legend">
   ✅ Supported — ❌ Not supported — ⚠️ Partial or conditional support

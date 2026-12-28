@@ -1,0 +1,74 @@
+---
+title: Permissions
+description: Permissions, groups, prefixes and metadata
+icon: KeyRound
+---
+
+<Callout title="For online players, use Bukkit">
+  `player.hasPermission("…")` is the simplest and fastest way to check a permission of someone who is online.
+  ServiceIO is for everything beyond that: players who are offline, other worlds, groups, prefixes and changes.
+</Callout>
+
+## Checking
+
+```java
+User user = Services.require(PermissionController.class).getUser(target);
+
+user.hasPermission("shop.vip")
+        .tap(vip -> plugin.getLogger().info("VIP: " + vip))
+        .fork();
+```
+
+`checkPermission` also tells whether the permission is denied or not set at all.
+`getCachedPermission` answers immediately if the user is in memory.
+
+## Changing
+
+```java
+var user = Services.require(PermissionController.class).getUser(target);
+
+user.setPermission("shop.vip", true)
+        .tap(changed -> plugin.getLogger().info(changed ? "Granted" : "They already had it"))
+        .fork();
+```
+
+A change completes once it is saved. It produces `false` if there was nothing to change, and fails if it could not be saved.
+
+## Worlds
+
+`in` selects a world. Without one, changes apply everywhere:
+
+```java
+var user = Services.require(PermissionController.class).getUser(target);
+
+user.in(nether).setPermission("shop.use", false).fork();
+```
+
+## Groups and Prefixes
+
+They are [features](/docs/serviceio/api#features), since not every permission plugin has them:
+
+```java
+var permissions = Services.require(PermissionController.class);
+var user = permissions.getUser(player);
+
+user.getFeature(GroupMember.class).ifPresent(member -> member.addGroup("vip").fork());
+
+String prefix = user.getFeature(Prefixes.class)
+        .flatMap(Prefixes::getCachedPrefix)
+        .orElse("");
+
+permissions.getFeature(Groups.class).ifPresent(groups ->
+        groups.getGroup("vip").require(Prefixes.class).setPrefix("[VIP] ").fork());
+```
+
+| Feature            | Of                     | What it does                             |
+|--------------------|------------------------|------------------------------------------|
+| `Groups`           | `PermissionController` | Finds groups                             |
+| `GroupManagement`  | `PermissionController` | Creates and deletes groups               |
+| `GroupMember`      | Users                  | Groups of a player, primary group        |
+| `Prefixes`         | Users and groups       | Prefix and suffix                        |
+| `PrefixPriorities` | Users and groups       | Several prefixes with priorities         |
+| `Metadata`         | Users and groups       | Other values, such as the number of homes |
+| `Inheritance`      | Groups                 | Parents of a group                       |
+| `Weight`           | Groups                 | Which group is more important            |

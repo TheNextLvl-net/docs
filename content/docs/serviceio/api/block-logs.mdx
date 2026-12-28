@@ -1,0 +1,42 @@
+---
+title: Block Logs
+description: Find out who changed a block, and log your own changes
+icon: ScrollText
+---
+
+## Looking Up
+
+```java
+Services.require(BlockLogController.class)
+        .lookup(LogQuery.at(block.getLocation(), Duration.ofDays(7)).withActions(LogAction.DESTROY))
+        .thenOn(PaperEffects.entity(player), entries -> {
+            entries.forEach(entry -> player.sendMessage(entry.time() + ": " + entry.actor()));
+            return entries;
+        })
+        .fork();
+```
+
+`LogQuery.around` searches in a radius, and `LogQuery.by` for one player.
+
+An `Actor` is a `PlayerActor`, an `EntityActor`, a `PluginActor`, or a `NamedActor` for everything else, such as fire.
+
+## Logging Changes of Your Plugin
+
+What players do is logged by the plugins themselves. If your plugin changes a block, log it yourself:
+
+```java
+var destroyed = block.getState();
+block.setType(Material.AIR);
+
+Services.find(BlockLogController.class)
+        .flatMap(log -> log.getFeature(Recording.class))
+        .ifPresent(log -> log.logDestroy(Actor.of(player), destroyed));
+```
+
+## Features
+
+| Feature              | What it does                                  |
+|----------------------|-----------------------------------------------|
+| `Recording`          | Logs blocks that were placed or destroyed     |
+| `ContainerRecording` | Logs items put into or taken out of containers |
+| `Rollback`           | Undoes what a query finds, and restores it    |

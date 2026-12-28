@@ -1,0 +1,53 @@
+---
+title: Characters
+description: Create and change NPCs of any plugin
+icon: CircleUser
+---
+
+ServiceIO calls NPCs characters.
+
+## Creating
+
+```java
+Services.require(CharacterController.class).createCharacter("shop", location, EntityType.VILLAGER)
+        .flatMap(character -> character.setDisplayName(Component.text("Shop")).map(changed -> character))
+        .tap(character -> plugin.getLogger().info("Created " + character.getId()))
+        .fork();
+```
+
+Not every plugin supports every type of entity. `canCreate` tells you in advance.
+Remember the ID of the character to find it again with `getCharacter(id)`.
+
+## Clicks
+
+```java
+public final class ShopListener implements Listener {
+    @EventHandler
+    public void onInteract(PlayerInteractCharacterEvent event) {
+        if (event.getType().isRight()) event.getPlayer().sendMessage("Welcome to my shop!");
+    }
+}
+```
+
+`CharacterDamageEvent` and `EntityDamageCharacterEvent` tell you when a character is hurt.
+
+## Changing
+
+```java
+Services.require(CharacterController.class).getCharacters().forEach(character -> {
+    character.lookAt(player.getLocation()).fork();
+    character.getFeature(Glowing.class).ifPresent(glowing -> glowing.setGlowColor(NamedTextColor.GOLD).fork());
+});
+```
+
+## Features
+
+| Feature                                    | What it does                                      |
+|--------------------------------------------|---------------------------------------------------|
+| `Persistence`                              | Whether it is still there after a restart         |
+| `Viewers`, `ViewPermission`                | Who sees it                                       |
+| `ViewDistance`                             | From how far away it is visible                   |
+| `Skinnable`, `Equipment`, `Glowing`, `Scale` | What it looks like                              |
+| `LookAtPlayers`                            | Whether it looks at players nearby                |
+| `Collision`, `Invulnerability`, `TabList`  | How it behaves                                    |
+| `ClickActions`                             | Runs saved actions when a player clicks           |

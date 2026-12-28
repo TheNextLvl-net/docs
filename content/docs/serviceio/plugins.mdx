@@ -1,0 +1,149 @@
+---
+title: Supported Plugins
+description: Which of your plugins work with ServiceIO, and what that means
+icon: Blocks
+---
+
+**ServiceIO connects the plugins below with all plugins that use it.** Install one of them together with ServiceIO, and there is nothing else to set up.
+For example, a shop that uses ServiceIO can sell for the money of any economy listed here, without knowing that economy.
+
+<Scorecard
+  names={["Listed below", "Has a Vault hook", "Everything else"]}
+  rows={[
+    {
+      title: "Does my economy, permission, protection, hologram or NPC plugin work?",
+      results: [
+        { verdict: "good", text: "Yes, natively" },
+        { verdict: "limited", text: "Yes, with what Vault offers" },
+        { verdict: "bad", text: "Only if it adds support itself" },
+      ],
+    },
+  ]}
+/>
+
+**Natively** means that ServiceIO uses the plugin directly instead of going through Vault. This offers more, and [does not freeze the server](/docs/serviceio/performance) while data loads.
+Vault only knows economies, banks, permissions and chat, so there are no such hooks for the other categories.
+
+Plugins that only **use** others, such as shops or chat plugins, are not listed. They work if they support Vault, VaultUnlocked or ServiceIO.
+
+## Natively Supported
+
+<PluginList
+  categories={[
+    {
+      title: "Economy",
+      icon: "economy",
+      description: "Shops, jobs and rewards can read and change balances",
+      plugins: [
+        { name: "EssentialsX", url: "https://modrinth.com/plugin/essentialsx" },
+        { name: "ExcellentEconomy", url: "https://modrinth.com/plugin/excellenteconomy" },
+        { name: "EzEconomy", url: "https://modrinth.com/plugin/ezeconomy" },
+        { name: "openeco", url: "https://modrinth.com/plugin/openeco" },
+        { name: "PlayerPoints", url: "https://modrinth.com/plugin/playerpoints" },
+        { name: "RedisEconomy", url: "https://github.com/Emibergo02/RedisEconomy" },
+        { name: "TheNewEconomy", url: "https://modrinth.com/plugin/the-new-economy" },
+        { name: "TotalEconomy", url: "https://modrinth.com/plugin/total-economy" },
+        { name: "zEssentials", url: "https://modrinth.com/plugin/zessentials" },
+      ],
+    },
+    {
+      title: "Banks",
+      icon: "banks",
+      description: "Plugins can use accounts that several players share",
+      plugins: [
+        { name: "BankAccounts", url: "https://modrinth.com/plugin/bankaccounts" },
+        { name: "EzEconomy", url: "https://modrinth.com/plugin/ezeconomy" },
+        { name: "MultiBank", url: "https://modrinth.com/plugin/multibank" },
+        { name: "TheNewEconomy", url: "https://modrinth.com/plugin/the-new-economy" },
+      ],
+    },
+    {
+      title: "Permissions",
+      icon: "permissions",
+      description: "Plugins can use permissions, groups, prefixes and suffixes",
+      plugins: [
+        { name: "LuckPerms", url: "https://modrinth.com/plugin/luckperms" },
+        { name: "GroupManager", url: "https://github.com/ElgarL/GroupManager" },
+      ],
+    },
+    {
+      title: "Protection",
+      icon: "protection",
+      description: "Plugins respect your claims, plots and regions",
+      plugins: [
+        { name: "WorldGuard", url: "https://modrinth.com/plugin/worldguard" },
+        { name: "GriefPrevention", url: "https://modrinth.com/plugin/griefprevention" },
+        { name: "PlotSquared", url: "https://github.com/IntellectualSites/PlotSquared" },
+        { name: "Towny", url: "https://modrinth.com/plugin/towny" },
+        { name: "RedProtect", url: "https://github.com/FabioZumbi12/RedProtect" },
+        { name: "SuperiorSkyblock2", url: "https://github.com/BG-Software-LLC/SuperiorSkyblock2" },
+        { name: "Bolt", url: "https://modrinth.com/plugin/bolt" },
+        { name: "Skyllia", url: "https://modrinth.com/plugin/skyllia" },
+        { name: "BentoBox", url: "https://modrinth.com/plugin/bentobox" },
+        { name: "Residence", url: "https://github.com/Zrips/Residence" },
+        { name: "SimpleClaimSystem", url: "https://modrinth.com/plugin/simpleclaimsystem" },
+        { name: "LandClaimPlugin", url: "https://modrinth.com/plugin/landclaimplugin" },
+        { name: "Dominion", url: "https://modrinth.com/plugin/lunadeer-dominion" },
+        { name: "IridiumSkyblock", url: "https://modrinth.com/plugin/iridiumskyblock" },
+        { name: "HuskClaims", url: "https://voxel.shop/product/5336/huskclaims" },
+        { name: "HuskTowns", url: "https://voxel.shop/product/1056/husktowns" },
+        { name: "LWCX", url: "https://modrinth.com/plugin/lwc" },
+        {
+          name: "Spawn protection",
+          hint: "Built into the server, not a plugin. Only operators can build around the world spawn, within the radius set as spawn-protection in the server.properties.",
+        },
+      ],
+    },
+    {
+      title: "Block logs",
+      icon: "logs",
+      description: "Plugins can look up who changed a block",
+      plugins: [
+        { name: "CoreProtect", url: "https://modrinth.com/plugin/coreprotect" },
+        { name: "Prism", url: "https://modrinth.com/plugin/prism" },
+        { name: "Hawkeye", url: "https://github.com/ericlmao/hawkeye" },
+      ],
+    },
+    {
+      title: "Holograms",
+      icon: "holograms",
+      description: "Plugins can create and change holograms",
+      plugins: [
+        { name: "DecentHolograms", url: "https://modrinth.com/plugin/decentholograms" },
+        { name: "FancyHolograms", url: "https://modrinth.com/plugin/fancyholograms" },
+        { name: "GHolo", url: "https://modrinth.com/plugin/gholo" },
+        { name: "HologramLib", url: "https://modrinth.com/plugin/hologramlib" },
+        { name: "AdvancedDisplays", url: "https://modrinth.com/plugin/advanceddisplays" },
+        { name: "Illusion", url: "https://github.com/magemonkeystudio/illusion" },
+      ],
+    },
+    {
+      title: "NPCs",
+      icon: "characters",
+      description: "Plugins can create and change NPCs",
+      plugins: [
+        { name: "Citizens", url: "https://github.com/CitizensDev/Citizens2" },
+        { name: "FancyNpcs", url: "https://modrinth.com/plugin/fancynpcs" },
+        { name: "NPC-Plugin", url: "https://modrinth.com/plugin/npc-plugin" },
+        { name: "ZNPCsPlus", url: "https://modrinth.com/plugin/znpcsplus" },
+        { name: "CustomNPCs", url: "https://modrinth.com/plugin/customnpcs" },
+      ],
+    },
+    {
+      title: "Placeholders",
+      icon: "placeholders",
+      description: "A plugin defines its placeholders once, and they work in both",
+      plugins: [
+        { name: "PlaceholderAPI", url: "https://modrinth.com/plugin/placeholderapi" },
+        { name: "MiniPlaceholders", url: "https://modrinth.com/plugin/miniplaceholders" },
+      ],
+    },
+  ]}
+/>
+
+BentoBox includes its game modes, such as BSkyBlock and AcidIsland, and WorldGuard includes ProtectionStones.
+
+## Is Yours Missing?
+
+- **You use the plugin:** [ask for it](https://github.com/TheNextLvl-net/service-io/issues/new?template=plugin_support.yml)
+- **You develop the plugin:** [add support for ServiceIO](/docs/serviceio/api/providers) yourself

@@ -1,0 +1,172 @@
+---
+title: Writing a Provider
+description: Make your plugin available to everyone who uses ServiceIO or Vault
+icon: Plug
+---
+
+If your plugin is an economy, a protection plugin or anything else ServiceIO has a controller for, implement it and install it.
+An economy or a permission plugin then also works with everything that uses Vault or VaultUnlocked.
+
+## An Economy
+
+The controller finds accounts and currencies:
+
+```java
+public final class CoinsController implements EconomyController {
+    private final Map<UUID, BigDecimal> balances = new ConcurrentHashMap<>();
+    private final Currency coins = new Coins();
+    private final Plugin plugin;
+
+    public CoinsController(Plugin plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public Plugin getPlugin() {
+        return plugin;
+    }
+
+    @Override
+    public String getName() {
+        return "Coins";
+    }
+
+    @Override
+    public Currency getDefaultCurrency() {
+        return coins;
+    }
+
+    @Override
+    public PlayerAccount getAccount(UUID owner) {
+        return new CoinsAccount(this, balances, owner);
+    }
+}
+```
+
+```java
+public final class Coins implements Currency {
+    @Override
+    public String getName() {
+        return "coins";
+    }
+
+    @Override
+    public Component format(BigDecimal amount, Locale locale) {
+        return Component.text(amount.toPlainString() + " coins");
+    }
+
+    @Override
+    public OptionalInt getFractionalDigits() {
+        return OptionalInt.of(2);
+    }
+}
+```
+
+`AbstractAccount` refuses invalid amounts and currencies before they reach you, so you only write what is special about your economy:
+
+```java
+public final class CoinsAccount extends AbstractAccount implements PlayerAccount {
+    private final Map<UUID, BigDecimal> balances;
+    private final UUID owner;
+
+    public CoinsAccount(CurrencyProvider currencies, Map<UUID, BigDecimal> balances, UUID owner) {
+        super(currencies);
+        this.balances = balances;
+        this.owner = owner;
+    }
+
+    @Override
+    public UUID getOwner() {
+        return owner;
+    }
+
+    @Override
+    public Effect<Boolean> exists() {
+        return Effect.of(() -> balances.containsKey(owner));
+    }
+
+    @Override
+    public Optional<BigDecimal> getCachedBalance(Currency currency) {
+        return Optional.of(balances.getOrDefault(owner, BigDecimal.ZERO));
+    }
+
+    @Override
+    protected Effect<BigDecimal> loadBalance(Currency currency) {
+        return Effect.of(() -> balances.getOrDefault(owner, BigDecimal.ZERO));
+    }
+
+    @Override
+    protected Effect<TransactionResult> applyDeposit(BigDecimal amount, Currency currency) {
+        return Effect.of(() -> TransactionResult.success(currency, amount, balances.merge(owner, amount, BigDecimal::add)));
+    }
+
+    @Override
+    protected Effect<TransactionResult> applyWithdraw(BigDecimal amount, Currency currency) {
+        return Effect.of(() -> {
+            while (true) {
+                var balance = balances.get(owner);
+                if (balance == null || balance.compareTo(amount) < 0)
+                    return TransactionResult.refused(TransactionResult.Status.INSUFFICIENT_FUNDS, currency, amount);
+                var remaining = balance.subtract(amount);
+                if (balances.replace(owner, balance, remaining))
+                    return TransactionResult.success(currency, amount, remaining);
+            }
+        });
+    }
+
+    @Override
+    protected Effect<TransactionResult> applyBalance(BigDecimal balance, Currency currency) {
+        return Effect.of(() -> {
+            balances.put(owner, balance);
+            return TransactionResult.success(currency, balance, balance);
+        });
+    }
+}
+```
+
+This example keeps everything in memory. If yours asks a database, use `Effect.async` for it, and `Effect.fromFuture` if you already have a future.
+
+<Callout type="warning" title="Cached balances have to be right">
+  Vault plugins get the answer of `getCachedBalance` if there is one. Return an empty `Optional` if the balance might be outdated.
+</Callout>
+
+## Registering It
+
+```java
+Services.install(new CoinsController(this), ServicePriority.Normal);
+```
+
+ServiceIO finds out by itself which services your controller implements, and removes it when your plugin is disabled.
+If several plugins provide the same thing, the one with the highest priority is used.
+
+`Services.install` is only a shortcut for Bukkit's `ServicesManager`. It makes no difference if you register your controller there yourself:
+
+```java
+getServer().getServicesManager().register(EconomyController.class, new CoinsController(this), this, ServicePriority.Normal);
+```
+
+### Together with a Vault Hook
+
+ServiceIO only fills the gaps. If your plugin registers its own Vault hook, Vault plugins use that one, and your controller is only offered to VaultUnlocked. You do not have to do anything for it.
+
+If your controller should not be available through Vault and VaultUnlocked at all, annotate it with `@DoNotWrap`.
+
+## Features
+
+To support a feature, implement its interface in the same class. `getFeature` finds it:
+
+```java
+public abstract class RankedController implements EconomyController, Leaderboard {
+    @Override
+    public Effect<List<RankedAccount>> getTopAccounts(Currency currency, int start, int limit) {
+        return Effect.async(() -> loadFromDatabase(currency, start, limit));
+    }
+
+    protected abstract List<RankedAccount> loadFromDatabase(Currency currency, int start, int limit);
+}
+```
+
+## Testing It
+
+Install [ServiceIO-Diagnostics](https://github.com/TheNextLvl-net/service-io/blob/main/diagnostics/README.md) next to ServiceIO and run `/service-test`.
+It creates accounts, moves money and checks whether your provider does what others expect of it.

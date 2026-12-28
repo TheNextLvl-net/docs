@@ -14,7 +14,10 @@ import type { GetLayoutTabsOptions } from "fumadocs-ui/layouts/shared";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import { usePostHog } from "posthog-js/react";
 import { use } from "react";
+import { FreezeTimeline, LossGrid, Scorecard } from "@/components/mdx/charts";
+import { Hint } from "@/components/mdx/hint";
 import { Mermaid } from "@/components/mdx/mermaid";
+import { PluginList } from "@/components/mdx/plugin-list";
 import { docsClient } from "@/lib/collections";
 import { baseOptions } from "@/lib/layout.shared";
 import { source } from "@/lib/source";
@@ -125,6 +128,11 @@ function DocsContent({ path }: { path: string }) {
 				<MDX
 					components={{
 						...defaultMdxComponents,
+						FreezeTimeline,
+						Hint,
+						LossGrid,
+						PluginList,
+						Scorecard,
 						Mermaid,
 					}}
 				/>
