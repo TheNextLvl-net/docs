@@ -11,7 +11,7 @@
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@faststats/react": "0.17.0-beta-20261228112308-b9e3c83",
+		"@faststats/react": "0.17.0",
 		"@fontsource-variable/figtree": "^6.0.0",
 		"@icons-pack/react-simple-icons": "^13.16.0",
 		"@shikijs/types": "^4.8.2",
