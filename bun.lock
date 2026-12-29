@@ -25,7 +25,7 @@
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.12",
-        "@faststats/sourcemap-uploader-plugin": "0.17.0-beta-20261228112308-b9e3c83",
+        "@faststats/sourcemap-uploader-plugin": "0.17.0",
         "@tailwindcss/vite": "^4.3.5",
         "@types/bun": "^1.5.0",
         "@types/mdx": "^2.0.14",
@@ -116,7 +116,7 @@
 
     "@faststats/react": ["@faststats/react@0.17.0-beta-20261228112308-b9e3c83", "", { "dependencies": { "@faststats/web": "0.17.0-beta-20261228112308-b9e3c83" }, "peerDependencies": { "react": ">=18" } }, "sha512-7QXBCeu9zyD4JDsfJHIMdNTBfAf/uRFaLJic1PT9wKHYu1eqS7zA+eKcMpGcQhAtsdMRPoXsbkyJE916KhodKg=="],
 
-    "@faststats/sourcemap-uploader-plugin": ["@faststats/sourcemap-uploader-plugin@0.17.0-beta-20261228112308-b9e3c83", "", { "dependencies": { "unplugin": "^3.8.0" } }, "sha512-CZqTfP2tURc0uodS76Z1djfikDN+Ei0+9gWK0R7cVYWmGTk/srLmNIK5zu3EyzY7bpiXd1SK02xxYdAvnXVXJg=="],
+    "@faststats/sourcemap-uploader-plugin": ["@faststats/sourcemap-uploader-plugin@0.17.0", "", { "dependencies": { "unplugin": "^3.8.0" } }, "sha512-O8uJVavbGh7xpGT22idb6sOFa1WBk0JvRDutoYayEEjy+m7NXgYOWT92AmLqi1/MvemjdRXpL4iX35h/jd8YPg=="],
 
     "@faststats/web": ["@faststats/web@0.17.0-beta-20261228112308-b9e3c83", "", { "dependencies": { "@faststats-internal/rrweb-plugin-console-record": "0.0.4", "@faststats-internal/rrweb-plugin-network-record": "0.0.4", "@faststats-internal/rrweb-record": "0.0.4", "web-vitals": "^6.2.3" } }, "sha512-2nV6AK865oL7O8QA0jl9UCRNlmVJSKT0BZ6OCuscyLXJ98kER+oADGJCwXF+jyBSxMExiz8YXChDBGuwaXnxMQ=="],
 
