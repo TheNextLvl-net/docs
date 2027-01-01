@@ -43,7 +43,7 @@ Then there are some smaller issues like:
 - **No method contracts/null safety.** Implementations and callers can disagree on in-/output because everyone has different expectations
 
 It also promises more than it is needed for. Vault is good at economy and chat, meaning prefixes and suffixes.
-For checking permissions there is hardly a reason to use it, since Bukkit has an API for that which every plugin supports without dependency: `CommandSender#hasPermission`.
+For checking permissions there is hardly a reason to use it, since Bukkit has an API for that which every plugin supports without dependency: `Permissible#hasPermission`.
 What is left for Vault are groups and players who are offline.
 
 There have been a many attempts to replace it, and the best known today is [VaultUnlocked](https://github.com/TheNewEconomy/VaultUnlocked).
