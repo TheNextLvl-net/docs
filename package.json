@@ -31,7 +31,7 @@
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
 		"tailwindcss": "^4.3.5",
-		"takumi-js": "2.24.2"
+		"takumi-js": "2.27.0"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.12",
