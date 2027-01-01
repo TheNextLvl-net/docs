@@ -32,6 +32,7 @@ const createConfig = () => ({
 			enabled: process.env.GITHUB_REF_NAME === "main",
 		}),
 		nitro({
+			plugins: [path.resolve(root, "server/plugins/otel-logs.ts")],
 			exportConditions: ["!unwasm"],
 			// Bun loads the CommonJS builds of these packages, which are only copied by a full trace
 			traceDeps: ["@takumi-rs/core*", "@takumi-rs/helpers*", "takumi-js*"],
